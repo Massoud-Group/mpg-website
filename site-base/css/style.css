@@ -17,6 +17,13 @@
   --tint-mis: #D4EEF1;
   --tint-manufacturing: #F7ECCB;
 
+  /* Light sheet edge (Import scene), trial values tuned by eye: a deeper tint band under the slanted top edge, and a
+     soft shadow strip above it (a gradient, no filter), shallower than the group introduction's 3rem bottom padding */
+  --sheet-edge: #CCDCF0;
+  --sheet-edge-depth: 90px;
+  --sheet-shadow: rgba(15, 34, 64, 0.10);
+  --sheet-shadow-depth: 24px;
+
   /* ===== Lacquer light ===== */
   --glow-strong: rgba(99, 199, 196, 0.16);
   --glow-faint: rgba(99, 199, 196, 0.07);
@@ -590,36 +597,66 @@ html.intro-pending #hero .stage-small { visibility: hidden; }
 
 .chapter-title .stage-big { color: var(--navy-900); }
 
-/* Import title scene: logo on the start side, text block beside it (the entrance is driven by JS on scroll).
-   Taller than the screen by a hold, with a sticky stage (the Manufacturing pattern), so the scene stays on the screen
-   while the logo holds at the centre and the text comes in. The stage takes the .stage paddings. Minimum heights, not
-   fixed heights: a stage taller than the screen (short or narrow screens) still pushes MIS down, as before the hold.
-   The tint gradient is painted on the stage (one stage height, as before the hold), so the taller section looks the
-   same; the host keeps only the paper colour, never seen (the stage covers the visible part of the host at every
-   scroll). Without JS or with reduced motion this is simply the final composition. */
+/* Import scene (light): the MIS scene panel (.scene-panel: the same sticky stage, hold, phases and code in main.js) on a
+   light sheet: the tint, a deeper tint band under its slanted top edge, and a shadow strip above the edge (on the
+   section, outside the sheet's clip). The sheet has no lower cut: the MIS panel overlaps its last --scene-overlap px
+   (set by JS; the cut without JS or with reduced motion, so no paper shows under the MIS top wedge) and rises over it.
+   --scene-rest (set by JS, 0 without it) is a still rest between C and D. The top travel (--top-shift) is set on the
+   section and inherited by the sheet and the strip. Without JS or with reduced motion this is the final composition. */
+#chapter-import { position: relative; }
+#chapter-import::before {
+  content: "";
+  position: absolute;
+  z-index: 2;                            /* over the group introduction (z 1), under the sheet (a later z 2) */
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--sheet-shadow-depth));
+  height: calc(var(--cut) + var(--sheet-shadow-depth) + 3px);
+  transform: translate3d(0, var(--top-shift, 0px), 0);
+  pointer-events: none;
+  /* perpendicular to the cut, from the lower right corner. The strip reaches 3px under the edge, so the sheet's
+     anti-aliased edge blends into the shadow, not into paper: the shadow starts --cut-d from the corner (3px under the
+     edge) and fades upward over the depth above the edge */
+  background: linear-gradient(calc(0deg - var(--cut-angle)),
+    transparent var(--cut-d),
+    var(--sheet-shadow) var(--cut-d),
+    rgba(15, 34, 64, 0) calc(var(--cut-d) + 3px + var(--sheet-shadow-depth)));
+}
+.sheet {
+  position: relative;
+  color: var(--navy-900);
+  background-color: var(--tint-import);
+  background-image: var(--sheet-edge-top, none);
+  background-repeat: no-repeat;
+  background-size: 100% calc(var(--cut) + var(--sheet-edge-depth));
+  background-position: left 0 top var(--top-shift, 0px);
+  /* the .lacquer polygon with a straight lower side; the top rises to the right */
+  clip-path: polygon(0 calc(var(--sheet-top-cut, 0px) + var(--top-shift, 0px)), 100% var(--top-shift, 0px), 100% 100%, 0 100%);
+}
+.sheet.cut-top {
+  --sheet-top-cut: var(--cut);
+  --sheet-edge-top: linear-gradient(calc(180deg - var(--cut-angle)),
+    transparent var(--cut-d),
+    var(--sheet-edge) var(--cut-d),
+    var(--tint-import) calc(var(--cut-d) + var(--sheet-edge-depth)));
+}
 #chapter-import-title {
-  --import-hold: 100vh;                  /* scroll length of the part where the stage stays (JS reads the element heights) */
-  display: block;
-  min-height: calc(100vh + var(--import-hold));
-  padding: 0;
-  overflow-x: clip;                      /* the logo (scaled) and the text start past the screen sides: no sideways scroll; vertical stays visible */
-  background-image: none;                /* drawn on the stage below */
+  height: calc(100vh + 2 * var(--cut) + var(--scene-hold) + var(--scene-rest, 0px));
+  margin-bottom: calc(-1 * var(--scene-overlap, var(--cut)));
 }
-#chapter-import-title > .scene-stage {
-  position: sticky;
-  top: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: calc(var(--header-h) + 2rem) 1.5rem var(--safe-zone);
-  overflow-x: clip;                      /* the logo starts off the screen at the end side: no sideways scroll; vertical stays visible */
-  /* the same two layers as .chapter-title (keep in step with it) */
-  background-image:
-    radial-gradient(ellipse 55% 42% at 50% 48%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%),
-    linear-gradient(calc(180deg - var(--cut-angle)), var(--tint) 0%, var(--tint) 64%, var(--paper) 88%);
+#chapter-import-title > .scene-stage {   /* the soft lift behind the content, as on the light chapter titles */
+  background-image: radial-gradient(ellipse 55% 42% at 50% 48%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%);
 }
-.reduced-motion #chapter-import-title { --import-hold: 0px; }
+#chapter-import-title .scene-logo { object-fit: contain; }
+/* Short screens (importFit in main.js): smaller gaps, logo and text so the scene fits between the header and the safe
+   zone. Trial values, tuned by eye. */
+#chapter-import-title.import-compact .stage-inner.scene { gap: 1rem; }
+#chapter-import-title.import-compact .scene-logo { width: 180px; }
+#chapter-import-title.import-compact .scene-text .chapter-label { margin-bottom: 0.4rem; }
+#chapter-import-title.import-compact .scene-text .stage-big { font-size: 1.9rem; }
+#chapter-import-title.import-compact .scene-blurb { margin-top: 0.75rem; font-size: 0.95rem; line-height: 1.5; }
+#chapter-import-title.import-compact .scene-tags { margin-top: 0.9rem; }
+#chapter-import-title.import-compact .scene-cta { margin-top: 0.9rem; }
 .stage-inner.scene {
   position: relative;
   width: 100%;
@@ -707,10 +744,11 @@ html.intro-pending #hero .stage-small { visibility: hidden; }
   overflow-x: clip;                     /* the logo starts off the screen at the end side: no sideways scroll; vertical stays visible */
 }
 .reduced-motion #chapter-manufacturing-title { --mfg-hold: 0px; }
-.scene-panel .stage-big { color: var(--on-dark); }
-.scene-panel .chapter-label { color: var(--on-dark-2); }
-.scene-panel .scene-blurb { color: var(--on-dark-2); }
-.scene-panel .scene-cta { color: var(--navy-900); background: #00BDD4; }   /* the logo's own cyan */
+/* dark scene panels only (MIS); the light Import sheet keeps the light-ground colours */
+.scene-panel.lacquer .stage-big { color: var(--on-dark); }
+.scene-panel.lacquer .chapter-label { color: var(--on-dark-2); }
+.scene-panel.lacquer .scene-blurb { color: var(--on-dark-2); }
+.scene-panel.lacquer .scene-cta { color: var(--navy-900); background: #00BDD4; }   /* the logo's own cyan */
 html[dir="rtl"] .scene-cta-arrow { transform: scaleX(-1); }
 @media (max-width: 799px) {
   .stage-inner.scene { flex-direction: column; }
@@ -747,10 +785,9 @@ html[dir="rtl"] .scene-cta-arrow { transform: scaleX(-1); }
 #group-intro {
   position: relative;
   overflow: hidden;
-  /* teal glow stays behind the text; the lower part dissolves into the Import title tint so no edge shows */
+  /* teal glow stays behind the text; the lower part ends in paper, so the light Import edge shows against it */
   background-image:
-    radial-gradient(ellipse 60% 45% at 50% 45%, rgba(99, 199, 196, 0.14), rgba(99, 199, 196, 0) 100%),
-    linear-gradient(to bottom, rgba(220, 232, 247, 0) 0%, rgba(220, 232, 247, 0) 55%, var(--tint-import) 100%);
+    radial-gradient(ellipse 60% 45% at 50% 45%, rgba(99, 199, 196, 0.14), rgba(99, 199, 196, 0) 100%);
   /* height follows the content (no minimum), with a lower padding that sets the gap to the next title */
   padding-bottom: 3rem;
   display: flex;
