@@ -406,7 +406,7 @@ function initMotion() {
   contactFit();   /* before the triggers below first measure (again at every refreshInit, in the Contact block) */
 
   /* --- Lenis smooth scroll, driven by the GSAP ticker --- */
-  const lenis = new Lenis({ anchors: true, syncTouch: true });   /* syncTouch: touch scrolling driven by Lenis, so JS-held elements move in the same frame (iOS jitter trial) */
+  const lenis = new Lenis({ anchors: true, syncTouch: true, syncTouchLerp: 0.055, touchInertiaExponent: 1.8 });   /* syncTouch: touch scrolling driven by Lenis, so JS-held elements move in the same frame (iOS jitter trial) */
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
