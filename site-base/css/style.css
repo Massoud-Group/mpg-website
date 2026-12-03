@@ -591,8 +591,35 @@ html.intro-pending #hero .stage-small { visibility: hidden; }
 .chapter-title .stage-big { color: var(--navy-900); }
 
 /* Import title scene: logo on the start side, text block beside it (the entrance is driven by JS on scroll).
-   Without JS or with reduced motion this is simply the final composition. */
-#chapter-import-title { overflow-x: clip; }   /* the logo (scaled) and the text start past the screen sides: no sideways scroll; vertical stays visible */
+   Taller than the screen by a hold, with a sticky stage (the Manufacturing pattern), so the scene stays on the screen
+   while the logo holds at the centre and the text comes in. The stage takes the .stage paddings. Minimum heights, not
+   fixed heights: a stage taller than the screen (short or narrow screens) still pushes MIS down, as before the hold.
+   The tint gradient is painted on the stage (one stage height, as before the hold), so the taller section looks the
+   same; the host keeps only the paper colour, never seen (the stage covers the visible part of the host at every
+   scroll). Without JS or with reduced motion this is simply the final composition. */
+#chapter-import-title {
+  --import-hold: 100vh;                  /* scroll length of the part where the stage stays (JS reads the element heights) */
+  display: block;
+  min-height: calc(100vh + var(--import-hold));
+  padding: 0;
+  overflow-x: clip;                      /* the logo (scaled) and the text start past the screen sides: no sideways scroll; vertical stays visible */
+  background-image: none;                /* drawn on the stage below */
+}
+#chapter-import-title > .scene-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--header-h) + 2rem) 1.5rem var(--safe-zone);
+  overflow-x: clip;                      /* the logo starts off the screen at the end side: no sideways scroll; vertical stays visible */
+  /* the same two layers as .chapter-title (keep in step with it) */
+  background-image:
+    radial-gradient(ellipse 55% 42% at 50% 48%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%),
+    linear-gradient(calc(180deg - var(--cut-angle)), var(--tint) 0%, var(--tint) 64%, var(--paper) 88%);
+}
+.reduced-motion #chapter-import-title { --import-hold: 0px; }
 .stage-inner.scene {
   position: relative;
   width: 100%;

@@ -18,23 +18,20 @@ const SCENE_PULL_SX0 = 0.55;    /* start of the pull: narrow and tall, like a st
 const SCENE_PULL_SY0 = 0.9;
 const SCENE_HUG_GAP = 14;        /* px between the cut edge and the top of the logo while it is pulled */
 const SCENE_SETTLE_FROM = 0.6;  /* the logo hangs under the edge until this share, then settles to the exact centre */
-const SCENE_START = 'top 80%';  /* company scenes run while their section scrolls up: start when its top is this far down the screen */
-const SCENE_END = 'top 5%';     /* ...and are complete when its top is this far from the screen top */
-/* Import scene flight (time-based, below 600px and 800px and wider; 600-799px keeps the scrubbed scene above):
-   the logo flies in from off screen on the start side along a curve and lands, then the text parts enter in turn */
-const SCENE_FLIGHT_DURATION = 1.25;          /* s: the logo flight */
-const SCENE_FLIGHT_SCALE_NARROW = 1.3;       /* logo start scale below 600px */
-const SCENE_FLIGHT_SCALE_WIDE = 1.6;         /* logo start scale at 800px and wider */
-const SCENE_FLIGHT_VISIBLE = 0.8;            /* the flight starts when this share of the logo's place is on screen */
-const SCENE_FLIGHT_DROP = 0.2;               /* logo start: this share of the screen height below its place */
-const SCENE_FLIGHT_OFF_PX = 16;              /* logo start: px past the screen edge (scaled logo fully off screen) */
-const SCENE_FLIGHT_EASE_X = 'power3.out';    /* different eases for x and y make the path a curve; both end at rest */
-const SCENE_FLIGHT_EASE_Y = 'sine.inOut';
-const SCENE_FLIGHT_PARTS_AT = 0.9;           /* s: the first text part starts (the logo is nearly at rest) */
-const SCENE_FLIGHT_PART_DURATION = 0.6;      /* s: each text part */
-const SCENE_FLIGHT_STAGGER = 0.14;           /* s: between text parts */
-const SCENE_FLIGHT_RISE = 40;                /* px: below 600px the parts rise from this far below */
-const SCENE_FLIGHT_SIDE = 120;               /* px: at 800px and wider the parts come from this far on the far side */
+/* Import scene (light, sticky stage with a hold --import-hold), phases read from the scroll position (start values
+   copied from the Manufacturing and MSO scenes):
+   1 = the section scrolls up: from the first scroll where the large logo fits between the section top (+ SCENE_HUG_GAP)
+       and the screen bottom, to the section top at the screen top (the stage sticks); the logo comes in from wholly
+       past the screen edge on the end side;
+   2 + 3 = the first (1 - IMPORT_REST_SHARE) of the hold; then the rest, complete and still, before the stage releases */
+const IMPORT_LOGO_SCALE = 1.6;          /* the logo's large size while it enters and holds at the centre */
+const IMPORT_LOGO_SCALE_NARROW = 1.3;   /* the same, on screens narrower than 600px (MSO_NARROW_SCREEN) */
+const IMPORT_HUG_SOFT = 0.08;           /* phase 1: share of the screen height over which the logo eases off the section top onto the centre line (as MFG_HUG_SOFT) */
+const IMPORT_HUG_LOCK = 0.9;            /* phase 1: from this share on, any offset left (short screens) fades, so the logo ends exactly at the centre (as MFG_HUG_LOCK) */
+const IMPORT_HOLD_SHARE = 0.55;         /* phase 2: share where the logo stays alone at the centre, large and still (as MFG_HOLD_SHARE) */
+const IMPORT_MOVE = 0.55;               /* phase 3: share of phase 3 for the shrink and the move to its place (as MFG_MOVE) */
+const IMPORT_PARTS = [[0.18, 0.20], [0.30, 0.27], [0.45, 0.27], [0.60, 0.25], [0.75, 0.25]];   /* phase 3: since, title, blurb, tags, button [start, length]; MFG_PARTS with the tags added between the blurb and the button */
+const IMPORT_REST_SHARE = 0.15;         /* share of the hold at its END where the scene stays complete and still (as MSO_REST_SHARE) */
 /* Manufacturing scene (light), three phases read from the scroll position:
    1 = the MIS D lift range (the logo enters under the rising edge), 2 + 3 = the title's sticky range (lift end to stage release) */
 const MFG_LOGO_SCALE = 1.6;       /* the logo's large size while it enters and holds at the centre (same as the Import start) */
@@ -614,99 +611,6 @@ function initMotion() {
       scrollTrigger: { trigger: introText, start: INTRO_FADE_START, end: INTRO_FADE_END, scrub: true },
     });
   }
-  /* --- Company scene entrance (Import on a light view; MIS, Manufacturing and MSO have their own scenes below).
-     Below 600px and 800px and wider: a time-based flight (no pin, no scrub): the logo flies in from off screen on
-     the start side (mirrored in RTL) and lands, then the parts enter one after another (rising below 600px, from
-     the far side at 800px and wider). 600-799px: scroll-driven (scrub), the logo grows from the scene centre and the
-     parts rise from below. A part that is not in the scene is skipped. --- */
-  /* Width modes (gsap.matchMedia, GSAP core): crossing 600px or 800px reverts the old mode (its triggers, tweens and
-     inline transforms/opacity) before the new one is built. Below 600px and 800px and wider: the time-based flight.
-     600-799px: the scrubbed scene, unchanged. importSceneFlight tells importArtTopFn which mode is live. */
-  let importSceneFlight = false;
-  document.querySelectorAll('.scene').forEach((scene) => {
-    if (scene.closest('.scene-panel')) return;   /* dark scene panels have their own choreography below */
-    if (scene.closest('#chapter-manufacturing-title')) return;   /* Manufacturing has its own scene below (visual position) */
-    if (scene.closest('#chapter-mso-content')) return;   /* MSO has its own scene below */
-    const host = scene.closest('.stage, .chapter-content');
-    const logo = scene.querySelector('.scene-logo');
-    if (!host || !logo) return;
-    const parts = ['.scene-since', '.scene-title', '.scene-blurb', '.scene-tags', '.scene-cta'].map((q) => scene.querySelector(q));
-    const sign = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
-    /* layout positions (offset chains): right on any size and untouched by the transforms */
-    const logoTopInHost = () => { let t = 0; for (let e = logo; e && e !== host; e = e.offsetParent) t += e.offsetTop; return t; };
-    const docTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
-    const docLeft = (el) => { let l = 0; for (let e = el; e; e = e.offsetParent) l += e.offsetLeft; return l; };
-    gsap.matchMedia().add({ narrow: MSO_NARROW_SCREEN.media, wide: '(min-width: 800px)', all: 'all' }, (ctx) => {
-      const { narrow, wide } = ctx.conditions;
-      importSceneFlight = !!(narrow || wide);
-
-      if (!importSceneFlight) {
-        /* 600-799px: the scrubbed scene with its previous values (column layout, the logo grows from the scene
-           centre, the parts rise from below) */
-        const logoStartY = () => scene.offsetHeight / 2 - (logo.offsetTop + logo.offsetHeight / 2);
-        const tl = gsap.timeline({
-          defaults: { ease: 'power2.out' },
-          scrollTrigger: { trigger: host, start: SCENE_START, end: SCENE_END, scrub: true, invalidateOnRefresh: true },
-        });
-        tl.fromTo(logo, { x: 0, y: logoStartY, scale: 1.6 }, { x: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 0.28 }, 0.1);
-        /* the parts follow one another; each starts before the previous one has fully landed */
-        [[0.26, 0.18], [0.36, 0.24], [0.5, 0.24], [0.64, 0.2], [0.76, 0.22]].forEach(([at, d], i) => {
-          if (parts[i]) tl.fromTo(parts[i], { x: 0, y: 40, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: d }, at);
-        });
-        tl.set({}, {}, 1);   /* the scene fills the whole range, so the last part lands at the end of it */
-        return;
-      }
-
-      /* Flight: paused timeline, its first frame (set here by JS) hides everything: the scaled logo is past the
-         screen edge on the start side (clipped by #chapter-import-title) and lower, the parts are transparent */
-      const k0 = narrow ? SCENE_FLIGHT_SCALE_NARROW : SCENE_FLIGHT_SCALE_WIDE;
-      const flyX = () => {
-        const w = logo.offsetWidth;
-        const cx = docLeft(logo) + w / 2;
-        const half = (k0 * w) / 2;   /* scale works around the box centre */
-        return sign() > 0 ? -(cx + half + SCENE_FLIGHT_OFF_PX)
-          : document.documentElement.clientWidth - cx + half + SCENE_FLIGHT_OFF_PX;
-      };
-      const flyY = () => SCENE_FLIGHT_DROP * window.innerHeight;
-      const partX = () => (narrow ? 0 : sign() * SCENE_FLIGHT_SIDE);
-      const partY = () => (narrow ? SCENE_FLIGHT_RISE : 0);
-      const D = SCENE_FLIGHT_DURATION;
-      const flight = gsap.timeline({ paused: true });
-      flight.fromTo(logo, { x: flyX }, { x: 0, duration: D, ease: SCENE_FLIGHT_EASE_X }, 0);
-      flight.fromTo(logo, { y: flyY }, { y: 0, duration: D, ease: SCENE_FLIGHT_EASE_Y }, 0);
-      flight.fromTo(logo, { scale: k0 }, { scale: 1, duration: D, ease: 'power2.out' }, 0);
-      flight.fromTo(parts.filter(Boolean), { x: partX, y: partY, opacity: 0 },
-        { x: 0, y: 0, opacity: 1, duration: SCENE_FLIGHT_PART_DURATION, ease: 'power2.out', stagger: SCENE_FLIGHT_STAGGER },
-        SCENE_FLIGHT_PARTS_AT);
-
-      /* Trigger range: start = the logo's place top at the screen bottom (scrolling back up past it = the place has
-         left through the bottom: reset); end = SCENE_FLIGHT_VISIBLE of the place on screen (scrolling down past it: play) */
-      let played = false;
-      let fresh = true;   /* until the first refresh in this mode (reload, jump, width change): no flight, final state */
-      const reset = () => { played = false; flight.pause(0); };
-      const land = () => {
-        if (played) return;
-        played = true;
-        const gone = docTop(logo) + logo.offsetHeight <= window.scrollY;   /* the place is already above the screen */
-        if (fresh || gone) flight.progress(1).pause(); else flight.restart();
-      };
-      const st = ScrollTrigger.create({
-        trigger: host,
-        start: () => `top+=${logoTopInHost()} bottom`,
-        end: () => `top+=${logoTopInHost() + SCENE_FLIGHT_VISIBLE * logo.offsetHeight} bottom`,
-        onLeave: land,
-        onLeaveBack: reset,
-      });
-      const sync = () => {
-        if (!played) flight.invalidate().progress(1).progress(0).pause();   /* hidden: start values for the new size */
-        const s = window.scrollY;
-        if (s >= st.end) land(); else if (s < st.start) reset();
-        fresh = false;
-      };
-      ScrollTrigger.addEventListener('refresh', sync);
-      return () => ScrollTrigger.removeEventListener('refresh', sync);   /* on a width mode change (the context reverts the rest) */
-    });
-  });
 
   /* --- Dark scene panel (MIS): the cut edge pulls the logo up from below like a drop, stretched, growing like a
      balloon; when the navy covers the whole screen the logo settles at the exact centre and shrinks to its size;
@@ -858,6 +762,108 @@ function initMotion() {
       if (liftQuiet && liftNext) gsap.set([liftQuiet, liftNext], { y: 0 });
     });
   });
+
+  /* --- Import scene (light, sticky stage with a hold --import-hold), all from the scroll position (window.scrollY and
+     the layout place of #chapter-import-title; offsetTop/offsetLeft ignore transforms, no layout rectangle is read):
+     1. entry, while the section scrolls up: from sA, the first scroll where the large logo (IMPORT_LOGO_SCALE;
+        IMPORT_LOGO_SCALE_NARROW below 600px) fits between the section top plus SCENE_HUG_GAP and the screen bottom, to
+        sB, the section top at the screen top (the stage sticks). The logo comes in horizontally from wholly past the
+        screen edge on the end side (mirrored in RTL; smooth ease, speed 0 at both ends) and reaches the exact screen
+        centre at sB. Vertically it hangs under the section top, so it is never over the group introduction and never
+        below the screen, and eases onto the centre line (IMPORT_HUG_SOFT, IMPORT_HUG_LOCK). The parts are hidden.
+     2. the start of the hold: the logo alone at the centre, large and still;
+     3. it shrinks to its size and moves to its place while since, title, blurb, tags and button come in one after
+        another from the far side (narrow: from below; column layout below 800px). Phases 2 and 3 use the first
+        (1 - IMPORT_REST_SHARE) of the hold; the rest is the complete scene, still, before the stage releases.
+     No exit: the MIS panel follows the released stage. Rendered on every scroll update and after each refresh.
+     COPY: the progress line (importArtTopFn) keeps a copy of these formulas; change both together.
+     Without JS or with reduced motion the CSS is the final composition. --- */
+  /* Scroll length of phase 1 (sB - sA): the section top's screen y at sA, where the logo bottom (centre at
+     V/2 + smooth max(top + hug - V/2, 0), K the softness) is exactly at the screen bottom. 0 if the logo is taller
+     than the screen. Shared by the Import render and importArtTopFn. */
+  function importEntryPx(V, hS, K) {
+    const hug = hS / 2 + SCENE_HUG_GAP;    /* logo centre below the section top while it hangs under it */
+    const R = V / 2 - hS / 2;              /* largest offset below the centre line that keeps the logo on the screen */
+    if (!(R > 0)) return 0;
+    const dy = R >= K ? R : 2 * Math.sqrt(K * R) - K;   /* inverse of the smooth max on its soft part */
+    return Math.max(0, dy + V / 2 - hug);
+  }
+  const impHost = document.getElementById('chapter-import-title');
+  const impStage = impHost && impHost.querySelector('.scene-stage');
+  const impScene = impStage && impStage.querySelector('.scene');
+  const impLogo = impScene && impScene.querySelector('.scene-logo');
+  if (impLogo) {
+    const parts = ['.scene-since', '.scene-title', '.scene-blurb', '.scene-tags', '.scene-cta'].map((q) => impScene.querySelector(q));
+    const wide = () => window.innerWidth >= 800;
+    const sign = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
+    /* layout position in the document (offsetTop/Left ignore transforms) */
+    const docTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
+    const docLeft = (el) => { let l = 0; for (let e = el; e; e = e.offsetParent) l += e.offsetLeft; return l; };
+
+    const impRender = () => {
+      const w = impLogo.offsetWidth;
+      const h = impLogo.offsetHeight;
+      if (!w || !h) return;                 /* not laid out (hidden): nothing to place */
+      const s = window.scrollY;
+      const V = window.innerHeight;
+      const SC = MSO_NARROW_SCREEN.matches ? IMPORT_LOGO_SCALE_NARROW : IMPORT_LOGO_SCALE;
+      const hostTop = docTop(impHost);
+      const hostLeft = docLeft(impHost) - window.scrollX;
+      const W = impHost.offsetWidth;
+      const holdT = impHost.offsetHeight - impStage.offsetHeight;   /* --import-hold in px */
+      const K = IMPORT_HUG_SOFT * V;
+
+      /* where the logo sits without a transform: the sticky stage (layout). The stage is the host's first child and
+         the host has no padding, so its unstuck top is the host top. */
+      const tLayout = hostTop - s;
+      const stageTop = Math.min(Math.max(tLayout, 0), tLayout + holdT);
+      const natX = hostLeft + impScene.offsetLeft + impLogo.offsetLeft + w / 2;
+      const natY = stageTop + impScene.offsetTop + impLogo.offsetTop + h / 2;
+      const midX = hostLeft + W / 2;       /* the exact screen centre */
+      const midY = V / 2;
+
+      /* phase 1 range */
+      const sB = hostTop;
+      const sA = sB - importEntryPx(V, h * SC, K);
+
+      let x; let y; let sc;
+      let t3 = 0;           /* progress of phase 3 */
+      if (s < sB) {
+        /* phase 1: from wholly past the end-side edge to the centre; hangs under the section top, then the centre line */
+        const u1 = clamp01((s - sA) / Math.max(1, sB - sA));
+        const cx = midX + sign() * (W / 2 + (w * SC) / 2) * (1 - smooth(u1));
+        const dy = tLayout + (h * SC) / 2 + SCENE_HUG_GAP - midY;
+        let off = dy >= K ? dy : dy <= -K ? 0 : ((dy + K) * (dy + K)) / (4 * K);   /* smooth max(dy, 0) */
+        off *= 1 - smooth(clamp01((u1 - IMPORT_HUG_LOCK) / (1 - IMPORT_HUG_LOCK)));
+        x = cx - natX;
+        y = midY + off - natY;
+        sc = SC;
+      } else {
+        /* phase 2 (t3 = 0): held at the centre; phase 3: shrinks and moves to its place. Both fit in the first
+           (1 - IMPORT_REST_SHARE) of the hold; the rest is still. */
+        const v = clamp01((s - sB) / Math.max(1, holdT * (1 - IMPORT_REST_SHARE)));
+        t3 = clamp01((v - IMPORT_HOLD_SHARE) / (1 - IMPORT_HOLD_SHARE));
+        const m = easeInOut2(clamp01(t3 / IMPORT_MOVE));
+        x = lerp(midX - natX, 0, m);
+        y = lerp(midY - natY, 0, m);
+        sc = lerp(SC, 1, m);
+      }
+      gsap.set(impLogo, { x, y, scale: sc, transformOrigin: '50% 50%' });
+
+      /* phase 3: the text parts, one after another from the far side (narrow: from below) */
+      const fromX = wide() ? sign() * 120 : 0;
+      const fromY = wide() ? 0 : 40;
+      IMPORT_PARTS.forEach(([at, dur], i) => {
+        if (!parts[i]) return;
+        const e = easeOut2(clamp01((t3 - at) / dur));
+        gsap.set(parts[i], { x: fromX * (1 - e), y: fromY * (1 - e), opacity: e });
+      });
+    };
+    /* after ScrollTrigger.update (registered first on the same Lenis event) */
+    lenis.on('scroll', () => { if (!ScrollTrigger.isRefreshing) impRender(); });
+    sceneRenders.push(impRender);   /* in the 'refresh' listener, after the MIS render */
+    impRender();
+  }
 
   /* --- Manufacturing scene (light, sticky stage with a hold), three phases, all from the scroll position:
      1. the MIS D lift range: the logo, large, comes in horizontally from the end side in the light space under the
@@ -1312,37 +1318,44 @@ function initMotion() {
   const layoutLeftOf = (el) => { let l = 0; for (let e = el; e; e = e.offsetParent) l += e.offsetLeft; return l; };
   const smoothMax0 = (dy, K) => (dy >= K ? dy : dy <= -K ? 0 : ((dy + K) * (dy + K)) / (4 * K));   /* smooth max(dy, 0), as the scenes */
 
-  /* B0: the Import logo drawing. The logo moves with the company scene timeline (scrubbed, no smoothing): its
-     trigger range, the logo tween's place in the timeline, its ease and its from/to y and scale are read from the
-     live timeline. The scale works around the box centre. */
+  /* B0: the Import logo drawing: its centre and scale as in the Import render (phase 1 under the rising section
+     top, then phases 2 and 3). The scale works around the box centre.
+     COPY of the Import scene formulas (impRender, with importEntryPx shared): change both together.
+     Before sA the logo is wholly past the screen edge on the end side, so it is not visible: reported as below the
+     bottom edge (Infinity), so B0 is where it starts to come in. */
   function importArtTopFn() {
     const logo = progressImportLogo;
-    const host = logo && logo.closest('.stage, .chapter-content');
-    if (!host) return null;
+    const host = logo && logo.closest('#chapter-import-title');
+    const stage = host && host.querySelector('.scene-stage');
+    const scene = stage && stage.querySelector('.scene');
+    if (!scene) return null;
+    const V = window.innerHeight;
+    const SC = MSO_NARROW_SCREEN.matches ? IMPORT_LOGO_SCALE_NARROW : IMPORT_LOGO_SCALE;
     const w = logo.offsetWidth;
     const h = logo.offsetHeight;
-    const cyDoc = layoutTopOf(logo) + h / 2;
     const art = PROGRESS_ART_TOP_IMPORT * w - h / 2;   /* drawing top from the box centre, at scale 1 */
-    if (importSceneFlight) return (s) => cyDoc - s + art;   /* flight widths: the final layout place, never the flying one */
-    const st = ScrollTrigger.getAll().find((t) => t.trigger === host && t.animation && typeof t.animation.getChildren === 'function');
-    const tl = st && st.animation;
-    const tw = tl && tl.getChildren(false, true, false).find((t) => t.targets()[0] === logo);
-    if (!tw) return (s) => cyDoc - s + art;
-    const from = tw.vars.startAt || {};
-    const num = (v, d) => (typeof v === 'function' ? v(0, logo, [logo]) : v === undefined ? d : parseFloat(v));
-    const y0 = num(from.y, 0);
-    const y1 = num(tw.vars.y, 0);
-    const k0 = num(from.scale, 1);
-    const k1 = num(tw.vars.scale, 1);
-    const ease = gsap.parseEase(tw.vars.ease || (tl.vars.defaults && tl.vars.defaults.ease) || 'none');
-    const t0 = tw.startTime();
-    const dur = Math.max(1e-6, tw.duration());
-    const tlDur = tl.duration();
-    const a = st.start;
-    const len = Math.max(1, st.end - st.start);
+    const hostTop = layoutTopOf(host);
+    const holdT = host.offsetHeight - stage.offsetHeight;
+    const innerTop = scene.offsetTop + logo.offsetTop;
+    const midY = V / 2;
+    const K = IMPORT_HUG_SOFT * V;
+    const sB = hostTop;
+    const sA = sB - importEntryPx(V, h * SC, K);
     return (s) => {
-      const e = ease(clamp01((clamp01((s - a) / len) * tlDur - t0) / dur));
-      return cyDoc - s + lerp(y0, y1, e) + lerp(k0, k1, e) * art;
+      if (s < sA) return Infinity;
+      const tLayout = hostTop - s;
+      if (s < sB) {
+        const u1 = clamp01((s - sA) / Math.max(1, sB - sA));
+        let off = smoothMax0(tLayout + (h * SC) / 2 + SCENE_HUG_GAP - midY, K);
+        off *= 1 - smooth(clamp01((u1 - IMPORT_HUG_LOCK) / (1 - IMPORT_HUG_LOCK)));
+        return midY + off + SC * art;
+      }
+      const stageTop = Math.min(Math.max(tLayout, 0), tLayout + holdT);
+      const natY = stageTop + innerTop + h / 2;
+      const v = clamp01((s - sB) / Math.max(1, holdT * (1 - IMPORT_REST_SHARE)));
+      const t3 = clamp01((v - IMPORT_HOLD_SHARE) / (1 - IMPORT_HOLD_SHARE));
+      const m = easeInOut2(clamp01(t3 / IMPORT_MOVE));
+      return lerp(midY, natY, m) + lerp(SC, 1, m) * art;
     };
   }
 
