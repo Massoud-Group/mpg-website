@@ -20,12 +20,21 @@ const SCENE_HUG_GAP = 14;        /* px between the cut edge and the top of the l
 const SCENE_SETTLE_FROM = 0.6;  /* the logo hangs under the edge until this share, then settles to the exact centre */
 const SCENE_START = 'top 80%';  /* company scenes run while their section scrolls up: start when its top is this far down the screen */
 const SCENE_END = 'top 5%';     /* ...and are complete when its top is this far from the screen top */
-/* Import scene on screens narrower than 600px (MSO_NARROW_SCREEN): the logo enters large from the start side and
-   settles into its place while shrinking. Trial values, tuned by eye later. */
-const SCENE_NARROW_LOGO_SCALE = 1.3;   /* logo start scale */
-const SCENE_NARROW_TRAVEL = 0.5;       /* logo start offset toward the start side, as a share of the screen width */
-const SCENE_NARROW_START = 0.95;       /* the scene starts when the bottom of the logo's place is this share down the screen */
-const SCENE_NARROW_END = 0.25;         /* ...and is complete when the top of the logo's place is this share down the screen */
+/* Import scene flight (time-based, below 600px and 800px and wider; 600-799px keeps the scrubbed scene above):
+   the logo flies in from off screen on the start side along a curve and lands, then the text parts enter in turn */
+const SCENE_FLIGHT_DURATION = 1.25;          /* s: the logo flight */
+const SCENE_FLIGHT_SCALE_NARROW = 1.3;       /* logo start scale below 600px */
+const SCENE_FLIGHT_SCALE_WIDE = 1.6;         /* logo start scale at 800px and wider */
+const SCENE_FLIGHT_VISIBLE = 0.8;            /* the flight starts when this share of the logo's place is on screen */
+const SCENE_FLIGHT_DROP = 0.2;               /* logo start: this share of the screen height below its place */
+const SCENE_FLIGHT_OFF_PX = 16;              /* logo start: px past the screen edge (scaled logo fully off screen) */
+const SCENE_FLIGHT_EASE_X = 'power3.out';    /* different eases for x and y make the path a curve; both end at rest */
+const SCENE_FLIGHT_EASE_Y = 'sine.inOut';
+const SCENE_FLIGHT_PARTS_AT = 0.9;           /* s: the first text part starts (the logo is nearly at rest) */
+const SCENE_FLIGHT_PART_DURATION = 0.6;      /* s: each text part */
+const SCENE_FLIGHT_STAGGER = 0.14;           /* s: between text parts */
+const SCENE_FLIGHT_RISE = 40;                /* px: below 600px the parts rise from this far below */
+const SCENE_FLIGHT_SIDE = 120;               /* px: at 800px and wider the parts come from this far on the far side */
 /* Manufacturing scene (light), three phases read from the scroll position:
    1 = the MIS D lift range (the logo enters under the rising edge), 2 + 3 = the title's sticky range (lift end to stage release) */
 const MFG_LOGO_SCALE = 1.6;       /* the logo's large size while it enters and holds at the centre (same as the Import start) */
@@ -605,10 +614,15 @@ function initMotion() {
       scrollTrigger: { trigger: introText, start: INTRO_FADE_START, end: INTRO_FADE_END, scrub: true },
     });
   }
-  /* --- Company scene entrance (Import on a light view, MIS on a dark panel): the logo is large in the middle,
-     then it moves to the start side while the text parts come in one after another from the far side.
-     Scroll-driven (scrub), while the section scrolls up (no pin). Wide screens: horizontal (mirrored in RTL).
-     Narrow screens: the column layout, text rises from below. A part that is not in the scene is skipped. --- */
+  /* --- Company scene entrance (Import on a light view; MIS, Manufacturing and MSO have their own scenes below).
+     Below 600px and 800px and wider: a time-based flight (no pin, no scrub): the logo flies in from off screen on
+     the start side (mirrored in RTL) and lands, then the parts enter one after another (rising below 600px, from
+     the far side at 800px and wider). 600-799px: scroll-driven (scrub), the logo grows from the scene centre and the
+     parts rise from below. A part that is not in the scene is skipped. --- */
+  /* Width modes (gsap.matchMedia, GSAP core): crossing 600px or 800px reverts the old mode (its triggers, tweens and
+     inline transforms/opacity) before the new one is built. Below 600px and 800px and wider: the time-based flight.
+     600-799px: the scrubbed scene, unchanged. importSceneFlight tells importArtTopFn which mode is live. */
+  let importSceneFlight = false;
   document.querySelectorAll('.scene').forEach((scene) => {
     if (scene.closest('.scene-panel')) return;   /* dark scene panels have their own choreography below */
     if (scene.closest('#chapter-manufacturing-title')) return;   /* Manufacturing has its own scene below (visual position) */
@@ -617,30 +631,81 @@ function initMotion() {
     const logo = scene.querySelector('.scene-logo');
     if (!host || !logo) return;
     const parts = ['.scene-since', '.scene-title', '.scene-blurb', '.scene-tags', '.scene-cta'].map((q) => scene.querySelector(q));
-    const wide = () => window.innerWidth >= 800;
     const sign = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
-    const narrow = () => MSO_NARROW_SCREEN.matches;   /* below 600px: the logo enters from the start side (600px and wider unchanged) */
-    /* offsets are layout based, so they are right on any size and untouched by the transforms */
-    const logoStartX = () => (wide() ? scene.offsetWidth / 2 - (logo.offsetLeft + logo.offsetWidth / 2)
-      : narrow() ? -sign() * SCENE_NARROW_TRAVEL * window.innerWidth : 0);
-    const logoStartY = () => (wide() || narrow() ? 0 : scene.offsetHeight / 2 - (logo.offsetTop + logo.offsetHeight / 2));
-    const logoStartScale = () => (narrow() ? SCENE_NARROW_LOGO_SCALE : 1.6);
-    const fromX = () => (wide() ? sign() * 120 : 0);
-    const fromY = () => (wide() ? 0 : 40);
-    /* narrow range follows the logo's own place: its layout top inside the host (offsetTop chain, transforms ignored) */
+    /* layout positions (offset chains): right on any size and untouched by the transforms */
     const logoTopInHost = () => { let t = 0; for (let e = logo; e && e !== host; e = e.offsetParent) t += e.offsetTop; return t; };
-    const sceneStart = () => (narrow() ? `top+=${logoTopInHost() + logo.offsetHeight} ${SCENE_NARROW_START * 100}%` : SCENE_START);
-    const sceneEnd = () => (narrow() ? `top+=${logoTopInHost()} ${SCENE_NARROW_END * 100}%` : SCENE_END);
-    const tl = gsap.timeline({
-      defaults: { ease: 'power2.out' },
-      scrollTrigger: { trigger: host, start: sceneStart, end: sceneEnd, scrub: true, invalidateOnRefresh: true },
+    const docTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
+    const docLeft = (el) => { let l = 0; for (let e = el; e; e = e.offsetParent) l += e.offsetLeft; return l; };
+    gsap.matchMedia().add({ narrow: MSO_NARROW_SCREEN.media, wide: '(min-width: 800px)', all: 'all' }, (ctx) => {
+      const { narrow, wide } = ctx.conditions;
+      importSceneFlight = !!(narrow || wide);
+
+      if (!importSceneFlight) {
+        /* 600-799px: the scrubbed scene with its previous values (column layout, the logo grows from the scene
+           centre, the parts rise from below) */
+        const logoStartY = () => scene.offsetHeight / 2 - (logo.offsetTop + logo.offsetHeight / 2);
+        const tl = gsap.timeline({
+          defaults: { ease: 'power2.out' },
+          scrollTrigger: { trigger: host, start: SCENE_START, end: SCENE_END, scrub: true, invalidateOnRefresh: true },
+        });
+        tl.fromTo(logo, { x: 0, y: logoStartY, scale: 1.6 }, { x: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 0.28 }, 0.1);
+        /* the parts follow one another; each starts before the previous one has fully landed */
+        [[0.26, 0.18], [0.36, 0.24], [0.5, 0.24], [0.64, 0.2], [0.76, 0.22]].forEach(([at, d], i) => {
+          if (parts[i]) tl.fromTo(parts[i], { x: 0, y: 40, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: d }, at);
+        });
+        tl.set({}, {}, 1);   /* the scene fills the whole range, so the last part lands at the end of it */
+        return;
+      }
+
+      /* Flight: paused timeline, its first frame (set here by JS) hides everything: the scaled logo is past the
+         screen edge on the start side (clipped by #chapter-import-title) and lower, the parts are transparent */
+      const k0 = narrow ? SCENE_FLIGHT_SCALE_NARROW : SCENE_FLIGHT_SCALE_WIDE;
+      const flyX = () => {
+        const w = logo.offsetWidth;
+        const cx = docLeft(logo) + w / 2;
+        const half = (k0 * w) / 2;   /* scale works around the box centre */
+        return sign() > 0 ? -(cx + half + SCENE_FLIGHT_OFF_PX)
+          : document.documentElement.clientWidth - cx + half + SCENE_FLIGHT_OFF_PX;
+      };
+      const flyY = () => SCENE_FLIGHT_DROP * window.innerHeight;
+      const partX = () => (narrow ? 0 : sign() * SCENE_FLIGHT_SIDE);
+      const partY = () => (narrow ? SCENE_FLIGHT_RISE : 0);
+      const D = SCENE_FLIGHT_DURATION;
+      const flight = gsap.timeline({ paused: true });
+      flight.fromTo(logo, { x: flyX }, { x: 0, duration: D, ease: SCENE_FLIGHT_EASE_X }, 0);
+      flight.fromTo(logo, { y: flyY }, { y: 0, duration: D, ease: SCENE_FLIGHT_EASE_Y }, 0);
+      flight.fromTo(logo, { scale: k0 }, { scale: 1, duration: D, ease: 'power2.out' }, 0);
+      flight.fromTo(parts.filter(Boolean), { x: partX, y: partY, opacity: 0 },
+        { x: 0, y: 0, opacity: 1, duration: SCENE_FLIGHT_PART_DURATION, ease: 'power2.out', stagger: SCENE_FLIGHT_STAGGER },
+        SCENE_FLIGHT_PARTS_AT);
+
+      /* Trigger range: start = the logo's place top at the screen bottom (scrolling back up past it = the place has
+         left through the bottom: reset); end = SCENE_FLIGHT_VISIBLE of the place on screen (scrolling down past it: play) */
+      let played = false;
+      let fresh = true;   /* until the first refresh in this mode (reload, jump, width change): no flight, final state */
+      const reset = () => { played = false; flight.pause(0); };
+      const land = () => {
+        if (played) return;
+        played = true;
+        const gone = docTop(logo) + logo.offsetHeight <= window.scrollY;   /* the place is already above the screen */
+        if (fresh || gone) flight.progress(1).pause(); else flight.restart();
+      };
+      const st = ScrollTrigger.create({
+        trigger: host,
+        start: () => `top+=${logoTopInHost()} bottom`,
+        end: () => `top+=${logoTopInHost() + SCENE_FLIGHT_VISIBLE * logo.offsetHeight} bottom`,
+        onLeave: land,
+        onLeaveBack: reset,
+      });
+      const sync = () => {
+        if (!played) flight.invalidate().progress(1).progress(0).pause();   /* hidden: start values for the new size */
+        const s = window.scrollY;
+        if (s >= st.end) land(); else if (s < st.start) reset();
+        fresh = false;
+      };
+      ScrollTrigger.addEventListener('refresh', sync);
+      return () => ScrollTrigger.removeEventListener('refresh', sync);   /* on a width mode change (the context reverts the rest) */
     });
-    tl.fromTo(logo, { x: logoStartX, y: logoStartY, scale: logoStartScale }, { x: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 0.28 }, 0.1);
-    /* the parts follow one another; each starts before the previous one has fully landed */
-    [[0.26, 0.18], [0.36, 0.24], [0.5, 0.24], [0.64, 0.2], [0.76, 0.22]].forEach(([at, d], i) => {
-      if (parts[i]) tl.fromTo(parts[i], { x: fromX, y: fromY, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: d }, at);
-    });
-    tl.set({}, {}, 1);   /* the scene fills the whole range, so the last part lands at the end of it */
   });
 
   /* --- Dark scene panel (MIS): the cut edge pulls the logo up from below like a drop, stretched, growing like a
@@ -1258,6 +1323,7 @@ function initMotion() {
     const h = logo.offsetHeight;
     const cyDoc = layoutTopOf(logo) + h / 2;
     const art = PROGRESS_ART_TOP_IMPORT * w - h / 2;   /* drawing top from the box centre, at scale 1 */
+    if (importSceneFlight) return (s) => cyDoc - s + art;   /* flight widths: the final layout place, never the flying one */
     const st = ScrollTrigger.getAll().find((t) => t.trigger === host && t.animation && typeof t.animation.getChildren === 'function');
     const tl = st && st.animation;
     const tw = tl && tl.getChildren(false, true, false).find((t) => t.targets()[0] === logo);
