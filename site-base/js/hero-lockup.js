@@ -22,6 +22,8 @@ const READY_TIMEOUT_MS = 4000;     /* the intro never waits longer than this for
 
 /* ===== Size: the lockup is a share of the longest headline line ===== */
 const LOCKUP_WIDTH_RATIO = 0.7;
+const LOCKUP_WIDTH_RATIO_NARROW = 0.9;                        /* screens narrower than 600px */
+const NARROW_SCREEN = window.matchMedia('(max-width: 599px)'); /* same width limit as the phone rule in style.css, without its landscape part */
 
 /* ===== Arrows =====
    Only M and P are formed by lines. G has no lines: it fades in at the end. */
@@ -231,11 +233,11 @@ function longestLine() {
   return best;
 }
 
-/* The lockup is LOCKUP_WIDTH_RATIO of the longest headline line; thin lines keep their screen thickness */
+/* The lockup is a share of the longest headline line (a bigger share on narrow screens); thin lines keep their screen thickness */
 function sizeLockup() {
   const line = longestLine();
   if (!line) return;
-  const width = line * LOCKUP_WIDTH_RATIO;
+  const width = line * (NARROW_SCREEN.matches ? LOCKUP_WIDTH_RATIO_NARROW : LOCKUP_WIDTH_RATIO);
   unitPx = width / vb.width;
   logo.style.setProperty('--hero-lockup-width', width + 'px');
   logo.style.setProperty('--lockup-hairline', String(HAIRLINE_PX / unitPx));
