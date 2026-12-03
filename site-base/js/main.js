@@ -33,6 +33,8 @@ const MFG_PARTS = [[0.18, 0.20], [0.30, 0.27], [0.45, 0.27], [0.75, 0.25]];   /*
    1 = the panel enters (its top from the screen bottom to minus the cut): the M and the SO meet at the centre,
    2 + 3 = the sticky hold (--mso-hold) */
 const MSO_LOGO_SCALE = 1.6;       /* the logo's large size while it enters and holds at the centre */
+const MSO_LOGO_SCALE_NARROW = 1.3;                              /* the same, on screens narrower than 600px */
+const MSO_NARROW_SCREEN = window.matchMedia('(max-width: 599px)'); /* same width limit as in hero-lockup.js and the phone rule in style.css */
 const MSO_ENTER_FROM = 0.5;       /* phase 1: each part starts this share of the screen width from its place (M toward the start side, SO toward the end side) */
 const MSO_HOLD_SHARE = 0.55;      /* phase 2: share of the hold where the complete logo stays alone at the centre, large and still */
 const MSO_MOVE = 0.55;            /* phase 3: share of phase 3 for the shrink and the move to the start side (starts at 0) */
@@ -949,7 +951,7 @@ function initMotion() {
       const s = window.scrollY;
       const V = window.innerHeight;
       const C = cutPx();
-      const SC = MSO_LOGO_SCALE;
+      const SC = MSO_NARROW_SCREEN.matches ? MSO_LOGO_SCALE_NARROW : MSO_LOGO_SCALE;
       const vb = msoLogo.viewBox.baseVal;
       const k = Math.min(w / vb.width, h / vb.height);   /* px per svg unit at scale 1 (the svg fits its box, centred) */
       const wd = vb.width * k;              /* drawn size at scale 1 */
