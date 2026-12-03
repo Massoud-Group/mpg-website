@@ -88,6 +88,9 @@ const INTRO_FADE_START = 'top 36%';   /* group introduction text starts to disso
 const INTRO_FADE_END = 'top 8px';     /* ...and is gone when its top is this far from the screen top (before the header) */
 const HERO_EXIT_EASE = 'none';          /* linear: the cut keeps pace with the logo exit; it starts where the entry ends */
 const HERO_EXIT_EXTRA_PX = 2;       /* the hero edge overshoots the top by this much: zero area left */
+const HERO_TEXT_FADE_PX = 160;      /* scroll over which each hero text element (paragraph, then headline) dissolves */
+const HERO_TEXT_GAP_PX = 16;        /* ...and it is fully gone this much scroll before the cut edge touches it */
+const HERO_TEXT_LIFT_PX = 12;       /* it lifts this far as it dissolves */
 
 /* Theme breakpoints: scan step and refinement */
 const THEME_SCAN_STEP_PX = 8;
@@ -589,6 +592,55 @@ function initMotion() {
   }
   gsap.ticker.add(heroClipSync);
   heroClipSync(true);
+
+  /* Hero text dissolves ahead of the rising cut: first the paragraph, then the headline with its line.
+     Each element is timed from its own position (offsets, so no transform is read) against the real edge
+     model (the same shift as the entry and exit tweens; the edge is highest at the element's right end),
+     and is fully gone HERO_TEXT_GAP_PX of scroll before the edge touches it. Only filter: opacity() and
+     the separate translate property are written, which the intro (opacity, visibility, transform) never
+     touches; at rest both are removed, so the hero is exactly as before. */
+  if (hero && heroPin && heroEntryST && heroExitST) {
+    const heroTextEls = [hero.querySelector('.stage-small'), hero.querySelector('.stage-big')];
+    let heroTextRanges = [];
+    const heroShiftAt = (s) =>
+      -(1 - clamp01((s - heroEntryST.start) / Math.max(1, heroEntryST.end - heroEntryST.start))) * heroEntryShift() +
+      heroEase(clamp01((s - heroExitST.start) / Math.max(1, heroExitST.end - heroExitST.start))) * heroExitShift();
+    const heroTextMeasure = () => {
+      const H = hero.offsetHeight;
+      const W = hero.offsetWidth;
+      const c = cutPx();
+      let prevStart = 0;
+      heroTextRanges = heroTextEls.map((el) => {
+        if (!el) return null;
+        let top = 0, left = 0, n = el;
+        while (n && n !== hero) { top += n.offsetTop; left += n.offsetLeft; n = n.offsetParent; }
+        const bottom = top + el.offsetHeight;
+        const right = Math.min(W, Math.max(0, left + el.offsetWidth));
+        const edgeTop = (s) => H - heroShiftAt(s) - (c * right) / W;
+        let touch = heroPin.end;
+        for (let s = 0; s <= heroPin.end; s++) { if (edgeTop(s) <= bottom) { touch = s; break; } }
+        const end = touch - HERO_TEXT_GAP_PX;
+        const start = Math.max(prevStart, end - HERO_TEXT_FADE_PX, 1);
+        prevStart = start;
+        return { el, touch, start, end };
+      });
+    };
+    const heroTextApply = (s) => {
+      heroTextRanges.forEach((r) => {
+        if (!r) return;
+        const t = r.end > r.start ? clamp01((s - r.start) / (r.end - r.start)) : (s >= r.end ? 1 : 0);
+        if (t <= 0) { r.el.style.removeProperty('filter'); r.el.style.removeProperty('translate'); return; }
+        r.el.style.filter = 'opacity(' + (1 - t).toFixed(4) + ')';
+        r.el.style.translate = '0 ' + (-HERO_TEXT_LIFT_PX * t).toFixed(2) + 'px';
+      });
+    };
+    ScrollTrigger.create({
+      start: 0,
+      end: () => heroPin.end,
+      onUpdate: (self) => heroTextApply(self.scroll()),
+      onRefresh: (self) => { heroTextMeasure(); heroTextApply(self.scroll()); },
+    });
+  }
 
   /* Panels with a top cut (chapter content): the edge starts
      CUT_TRAVEL_PX lower and catches up as the panel enters. A light sheet (Import) takes the shift on its section, so
