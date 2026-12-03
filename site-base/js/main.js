@@ -20,6 +20,12 @@ const SCENE_HUG_GAP = 14;        /* px between the cut edge and the top of the l
 const SCENE_SETTLE_FROM = 0.6;  /* the logo hangs under the edge until this share, then settles to the exact centre */
 const SCENE_START = 'top 80%';  /* company scenes run while their section scrolls up: start when its top is this far down the screen */
 const SCENE_END = 'top 5%';     /* ...and are complete when its top is this far from the screen top */
+/* Import scene on screens narrower than 600px (MSO_NARROW_SCREEN): the logo enters large from the start side and
+   settles into its place while shrinking. Trial values, tuned by eye later. */
+const SCENE_NARROW_LOGO_SCALE = 1.3;   /* logo start scale */
+const SCENE_NARROW_TRAVEL = 0.5;       /* logo start offset toward the start side, as a share of the screen width */
+const SCENE_NARROW_START = 0.95;       /* the scene starts when the bottom of the logo's place is this share down the screen */
+const SCENE_NARROW_END = 0.25;         /* ...and is complete when the top of the logo's place is this share down the screen */
 /* Manufacturing scene (light), three phases read from the scroll position:
    1 = the MIS D lift range (the logo enters under the rising edge), 2 + 3 = the title's sticky range (lift end to stage release) */
 const MFG_LOGO_SCALE = 1.6;       /* the logo's large size while it enters and holds at the centre (same as the Import start) */
@@ -613,16 +619,23 @@ function initMotion() {
     const parts = ['.scene-since', '.scene-title', '.scene-blurb', '.scene-tags', '.scene-cta'].map((q) => scene.querySelector(q));
     const wide = () => window.innerWidth >= 800;
     const sign = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
+    const narrow = () => MSO_NARROW_SCREEN.matches;   /* below 600px: the logo enters from the start side (600px and wider unchanged) */
     /* offsets are layout based, so they are right on any size and untouched by the transforms */
-    const logoStartX = () => (wide() ? scene.offsetWidth / 2 - (logo.offsetLeft + logo.offsetWidth / 2) : 0);
-    const logoStartY = () => (wide() ? 0 : scene.offsetHeight / 2 - (logo.offsetTop + logo.offsetHeight / 2));
+    const logoStartX = () => (wide() ? scene.offsetWidth / 2 - (logo.offsetLeft + logo.offsetWidth / 2)
+      : narrow() ? -sign() * SCENE_NARROW_TRAVEL * window.innerWidth : 0);
+    const logoStartY = () => (wide() || narrow() ? 0 : scene.offsetHeight / 2 - (logo.offsetTop + logo.offsetHeight / 2));
+    const logoStartScale = () => (narrow() ? SCENE_NARROW_LOGO_SCALE : 1.6);
     const fromX = () => (wide() ? sign() * 120 : 0);
     const fromY = () => (wide() ? 0 : 40);
+    /* narrow range follows the logo's own place: its layout top inside the host (offsetTop chain, transforms ignored) */
+    const logoTopInHost = () => { let t = 0; for (let e = logo; e && e !== host; e = e.offsetParent) t += e.offsetTop; return t; };
+    const sceneStart = () => (narrow() ? `top+=${logoTopInHost() + logo.offsetHeight} ${SCENE_NARROW_START * 100}%` : SCENE_START);
+    const sceneEnd = () => (narrow() ? `top+=${logoTopInHost()} ${SCENE_NARROW_END * 100}%` : SCENE_END);
     const tl = gsap.timeline({
       defaults: { ease: 'power2.out' },
-      scrollTrigger: { trigger: host, start: SCENE_START, end: SCENE_END, scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: host, start: sceneStart, end: sceneEnd, scrub: true, invalidateOnRefresh: true },
     });
-    tl.fromTo(logo, { x: logoStartX, y: logoStartY, scale: 1.6 }, { x: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 0.28 }, 0.1);
+    tl.fromTo(logo, { x: logoStartX, y: logoStartY, scale: logoStartScale }, { x: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 0.28 }, 0.1);
     /* the parts follow one another; each starts before the previous one has fully landed */
     [[0.26, 0.18], [0.36, 0.24], [0.5, 0.24], [0.64, 0.2], [0.76, 0.22]].forEach(([at, d], i) => {
       if (parts[i]) tl.fromTo(parts[i], { x: fromX, y: fromY, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: d }, at);
