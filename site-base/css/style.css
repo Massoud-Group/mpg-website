@@ -1,0 +1,1234 @@
+/* Massoud Pharma Group — ground test: ice paper cut by navy lacquer panels.
+   Every color and length is a named variable below. Tune by eye here. */
+
+:root {
+  /* ===== Palette (test values) ===== */
+  --paper: #F6F8FA;          /* ground */
+  --ink: #0A0F1A;            /* body text on light */
+  --navy-900: #0F2240;       /* headings on light, base of dark panels */
+  --navy-700: #16335E;       /* second stop of dark panels, muted text on light */
+  --navy-950: #0A1830;       /* footer */
+  --turquoise: #63C7C4;      /* light leaks, lines, large text on dark only */
+  --on-dark: #FFFFFF;        /* text on dark */
+  --on-dark-2: #C9D6E8;      /* secondary text on dark */
+
+  /* Company tints: a soft wash on the light title views only */
+  --tint-import: #DCE8F7;
+  --tint-mis: #D4EEF1;
+  --tint-manufacturing: #F7ECCB;
+
+  /* ===== Lacquer light ===== */
+  --glow-strong: rgba(99, 199, 196, 0.16);
+  --glow-faint: rgba(99, 199, 196, 0.07);
+  --glow-strong-x: 74%;      /* off-center position of the large glow */
+  --glow-strong-y: 26%;
+  --glow-faint-x: 8%;        /* opposite corner */
+  --glow-faint-y: 92%;
+  --glow-shift: 0px;         /* driven by JS (parallax drift); 0 when static */
+  --hairline: rgba(255, 255, 255, 0.05);
+  --hairline-gap: 28px;
+  --leak: rgba(99, 199, 196, 0.14);   /* light leak spilling from each cut */
+  --leak-depth: 90px;                 /* how far the leak spills onto the dark side */
+
+  /* ===== The cut ===== */
+  --cut-slope-vw: 6;                  /* CUT_SLOPE_VW: slope height in vw */
+  --cut: calc(var(--cut-slope-vw) * 1vw);
+  --cut-angle: atan(calc(var(--cut-slope-vw) / 100));
+  --cut-d: calc(var(--cut) * cos(var(--cut-angle)));  /* perpendicular depth of the cut */
+  --line-w: 1.5px;                    /* thin turquoise line */
+
+  /* ===== Element shape (cards and buttons, provisional) ===== */
+  --shape-cut-x: 44px;
+  --shape-cut-y: 22px;
+  --shape-radius: 10px;
+
+  /* ===== Layout ===== */
+  --header-h: 64px;                         /* final header height: paddings and the theme model read this */
+  --nav-shift-max: calc(var(--header-h) * 0.44 * 3.7785 + 1.5rem);   /* logo width (mark aspect 830.9 / 219.9) plus the gap */
+  --header-top-h: 88px;                     /* header height at the very top; hero-lockup.js shrinks it to --header-h during the exit (test value) */
+  --page-pad: 1.5rem;        /* side padding shared by header and progress line */
+  --hero-lockup-width: min(43vw, 700px);    /* fallback only: hero-lockup.js sets it to 70% of the longest headline line */
+  --hero-lockup-lift: 0px;                  /* vertical position of the lockup inside the hero (negative = up) */
+  --logo-box-w: 260px;       /* one shared box for the four chapter logos */
+  --logo-box-h: 140px;
+  --quiet-h: 26vh;
+
+  /* ===== Header (text only, no plate) ===== */
+  --btn-wash-dark: rgba(99, 199, 196, 0.06);
+  --btn-wash-light: rgba(15, 34, 64, 0.035);
+
+  /* ===== Progress line ===== */
+  --progress-bottom: 14px;          /* distance of the line from the bottom edge */
+  --progress-gap: 24px;             /* gap between the four segments */
+  --progress-label-size: 0.66rem;
+  --progress-label-h: 14px;         /* label line box */
+  --progress-label-gap: 8px;        /* label to line */
+  --progress-label-spacing: 0.22em;
+  --progress-line-h: 2px;           /* fill line */
+  --progress-base-h: 1px;           /* base line */
+  --progress-base-opacity: 0.28;    /* base line, no text */
+  --progress-label-dim: 0.72;       /* inactive labels; >= 4.5:1 on every ground */
+  --marker-w: 1.5px;
+  --marker-h: 7px;
+  --marker-h-current: 11px;
+  --marker-opacity: 0.45;
+  --marker-lean: var(--cut-angle);  /* tick leans by the panel cut angle */
+  /* colors by ground */
+  --progress-fill-light: var(--navy-900);
+  --progress-dim-light: var(--navy-700);
+  --progress-fill-dark: var(--turquoise);
+  --progress-dim-dark: var(--on-dark);
+
+  /* Whole progress block, and the zone kept free above it on every title view:
+     label height + line height + 24px, plus the label gap and the bottom offset. */
+  --progress-block-h: calc(var(--progress-bottom) + var(--progress-label-h) + var(--progress-label-gap) + var(--marker-h-current));
+  --safe-zone: calc(var(--progress-block-h) + 24px);
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.6;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+
+/* ======================================================================
+   Header (fixed) — theme follows the section under it
+   ====================================================================== */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--header-live, var(--header-h));
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 var(--page-pad);
+  font-size: 0.875rem;
+  color: var(--on-dark);              /* text only: no plate, no blur, no border */
+}
+
+
+.site-nav {
+  display: flex;
+  flex-wrap: nowrap;                  /* no tab, divider or button wraps to a second line */
+  white-space: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-end: auto;            /* the language button goes to the far end */
+  /* At the top the tabs sit in their original place; as the logo flies in they slide aside to make room for it
+     (--nav-t goes 0 to 1, set by hero-lockup.js; RTL slides the other way) */
+  transform: translateX(calc(var(--nav-t, 0) * var(--nav-shift-max) * var(--dir-sign, 1)));
+}
+html[dir="rtl"] .site-nav { --dir-sign: -1; }
+
+/* Header logo: the mark only. Hidden until the hero exit brings it in (hero-lockup.js). Corner: left, mirrored in RTL. */
+.header-logo {
+  position: absolute;                 /* out of the flow: it never pushes the tabs */
+  inset-block: 0;
+  inset-inline-start: var(--page-pad);
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+}
+.header-logo svg {
+  display: block;
+  height: calc(var(--header-h) * 0.44);   /* proportional to the header */
+  width: auto;
+  aspect-ratio: 830.9 / 219.9;
+  overflow: visible;
+}
+html.header-logo-on .header-logo { opacity: 1; visibility: visible; }
+html.header-logo-on { --nav-t: 1; }   /* reduced motion: shown once the hero lockup has left */
+
+/* Each tab and divider has its own theme (main.js sets data-theme per item, at its own place along the cut) */
+.site-nav a[data-theme="light"] { color: var(--ink); }
+.site-nav .sep { color: var(--on-dark-2); }
+.site-nav .sep[data-theme="light"] { color: var(--navy-700); }
+
+.site-nav a:hover,
+.site-nav a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ======================================================================
+   Buttons and cards — provisional element shape
+   (one corner cut at a sharp slope, others softly rounded,
+    thin turquoise line following the cut)
+   ====================================================================== */
+.btn {
+  position: relative;
+  font: inherit;
+  font-size: 0.8rem;
+  border: 0;
+  padding: 0.5rem 1.25rem 0.5rem 1rem;
+  cursor: pointer;
+  --shape-cut-x: 14px;
+  --shape-cut-y: 10px;
+  --shape-radius: 6px;
+}
+
+.site-header .btn { color: var(--on-dark); background: var(--btn-wash-dark); white-space: nowrap; flex-shrink: 0; }
+.site-header .btn[data-theme="light"] { color: var(--navy-900); background: var(--btn-wash-light); }
+
+/* Language button: globe + the other language's name. Colours and wash follow the per-item header theme above
+   (main.js sets data-theme on it as a .btn); the globe is turquoise on dark, navy-900 (the text colour) on light.
+   Shape: the .btn cut with a thin turquoise outline, as the footer buttons: the border is clipped by the cut, so the
+   .btn cut line (::after) is moved onto the border-box corner and drawn on the inner side of the cut, where it joins
+   the clipped borders. The cut shape stays physical (top right), like the shared .btn; the inner layout uses gap
+   only, so it mirrors with the writing direction. Inactive placeholder: no hover, not-allowed cursor. */
+.site-header .lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  border: var(--line-w) solid var(--turquoise);
+  cursor: not-allowed;
+}
+/* The menu button and the panel's close button share the same outline and cut line (see Header menu below) */
+.site-header .lang-btn::after,
+.site-header .menu-btn::after,
+.menu-close::after {
+  top: calc(-1 * var(--line-w));
+  right: calc(-1 * var(--line-w));
+  background: linear-gradient(
+    to bottom left,
+    transparent 50%,
+    var(--turquoise) 50%,
+    var(--turquoise) calc(50% + var(--line-w)),
+    transparent calc(50% + var(--line-w))
+  );
+}
+.site-header .lang-globe,
+.site-header .menu-icon,
+.menu-close .menu-icon {                /* the contact icon line style: 24-unit grid, 1.5 stroke, round ends */
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--turquoise);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.site-header .lang-btn[data-theme="light"] .lang-globe,
+.site-header .menu-btn[data-theme="light"] .menu-icon { stroke: currentColor; }   /* navy-900 */
+.site-header .lang-short { display: none; }
+@media (max-width: 799px) {
+  .site-header .lang-short { display: inline; }
+  .site-header .lang-full {              /* hidden from view, still the accessible name (as .sr-only) */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+/* Prepared for later: applies only once it is a real link (has an href and no aria-disabled) */
+.site-header .lang-btn[href]:not([aria-disabled="true"]) { cursor: pointer; }
+.site-header .lang-btn[href]:not([aria-disabled="true"]):hover,
+.site-header .lang-btn[href]:not([aria-disabled="true"]):focus-visible {
+  background: var(--turquoise);
+  color: var(--navy-900);
+}
+.site-header .lang-btn[href]:not([aria-disabled="true"]):hover .lang-globe,
+.site-header .lang-btn[href]:not([aria-disabled="true"]):focus-visible .lang-globe { stroke: var(--navy-900); }
+
+.btn {
+  border-radius: var(--shape-radius) 0 var(--shape-radius) var(--shape-radius);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--shape-cut-x)) 0,
+    100% var(--shape-cut-y),
+    100% 100%,
+    0 100%
+  );
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--shape-cut-x);
+  height: var(--shape-cut-y);
+  pointer-events: none;
+  /* With a corner keyword the 50% line joins the other two corners,
+     so it lies exactly on the cut. */
+  background: linear-gradient(
+    to bottom left,
+    transparent calc(50% - var(--line-w)),
+    var(--turquoise) calc(50% - var(--line-w)),
+    var(--turquoise) 50%,
+    transparent 50%
+  );
+}
+
+/* ======================================================================
+   Progress line (fixed) — four segments, colors follow the ground under it
+   No plate, no blur, no border box: only lines and small labels.
+   ====================================================================== */
+.progress-line {
+  --fill-c: var(--progress-fill-light);
+  --dim-c: var(--progress-dim-light);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--progress-bottom);
+  z-index: 100;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--progress-gap);
+  padding: 0 var(--page-pad);
+  pointer-events: none;               /* the page stays usable under the line… */
+}
+
+.progress-line[data-theme="dark"] {
+  --fill-c: var(--progress-fill-dark);
+  --dim-c: var(--progress-dim-dark);
+}
+/* Each segment follows the cut at its own place (main.js sets data-theme per segment) */
+.seg[data-theme="dark"] { --fill-c: var(--progress-fill-dark); --dim-c: var(--progress-dim-dark); }
+.seg[data-theme="light"] { --fill-c: var(--progress-fill-light); --dim-c: var(--progress-dim-light); }
+
+.seg {
+  pointer-events: auto;               /* …but the segments stay clickable */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--progress-label-gap);
+  min-width: 0;
+}
+
+.seg-label {
+  display: block;
+  max-width: 100%;
+  height: var(--progress-label-h);
+  line-height: var(--progress-label-h);
+  font-size: var(--progress-label-size);
+  letter-spacing: var(--progress-label-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  color: var(--dim-c);
+  opacity: var(--progress-label-dim);
+}
+
+.seg.is-current .seg-label {
+  color: var(--fill-c);
+  opacity: 1;
+}
+
+/* Light ground: the current label uses navy-900 (text); turquoise is never small text */
+.seg[data-theme="dark"].is-current .seg-label { color: var(--on-dark); }
+
+.seg-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--progress-line-h);
+}
+
+/* Base line */
+.seg-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--progress-base-h);
+  background: var(--dim-c);
+  opacity: var(--progress-base-opacity);
+}
+
+/* Fill line: scaleX only, never width */
+.seg-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--progress-line-h);
+  background: var(--fill-c);
+  transform-origin: left center;
+  transform: scaleX(var(--fill, 0));  /* reduced motion sets --fill; GSAP sets transform directly */
+}
+
+/* End marker: a short tick leaning at the panel cut angle */
+.seg-marker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--marker-w);
+  height: var(--marker-h);
+  background: var(--dim-c);
+  opacity: var(--marker-opacity);
+  transform-origin: bottom center;
+  transform: skewX(calc(-1 * var(--marker-lean)));
+}
+
+.seg.is-current .seg-marker {
+  height: var(--marker-h-current);
+  background: var(--fill-c);
+  opacity: 1;
+}
+
+/* ======================================================================
+   Lacquer panels (dark) and the cut
+   ====================================================================== */
+.lacquer {
+  --top-cut: 0px;            /* set by .cut-top */
+  --bot-cut: 0px;            /* set by .cut-bottom */
+  --top-shift: 0px;          /* driven by JS (cut travel); 0 when static */
+  --bot-shift: 0px;
+  --edge-top: none;
+  --edge-bot: none;
+
+  position: relative;
+  color: var(--on-dark);
+  background-color: var(--navy-900);
+  background-image:
+    var(--edge-top),
+    var(--edge-bot),
+    radial-gradient(ellipse 62% 55% at var(--glow-strong-x) calc(var(--glow-strong-y) + var(--glow-shift)),
+      var(--glow-strong), transparent 70%),
+    radial-gradient(ellipse 48% 42% at var(--glow-faint-x) calc(var(--glow-faint-y) + var(--glow-shift) * 0.5),
+      var(--glow-faint), transparent 70%),
+    linear-gradient(160deg, var(--navy-900), var(--navy-700));
+  background-repeat: no-repeat;
+  background-size:
+    100% calc(var(--cut) + var(--leak-depth)),
+    100% calc(var(--cut) + var(--leak-depth)),
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-position:
+    left 0 top var(--top-shift),
+    left 0 bottom var(--bot-shift),
+    0 0,
+    0 0,
+    0 0;
+
+  /* Parallelogram band: top and bottom edges rise to the right at the same angle */
+  clip-path: polygon(
+    0 calc(var(--top-cut) + var(--top-shift)),
+    100% var(--top-shift),
+    100% calc(100% - var(--bot-cut) - var(--bot-shift)),
+    0 calc(100% - var(--bot-shift))
+  );
+}
+
+/* Turquoise line on the cut + light leak spilling onto the dark side.
+   The gradient runs perpendicular to the cut; --cut-d is the cut's depth. */
+.lacquer.cut-top {
+  --top-cut: var(--cut);
+  --edge-top: linear-gradient(calc(180deg - var(--cut-angle)),
+    transparent var(--cut-d),
+    var(--turquoise) var(--cut-d),
+    var(--turquoise) calc(var(--cut-d) + var(--line-w)),
+    var(--leak) calc(var(--cut-d) + var(--line-w)),
+    transparent calc(var(--cut-d) + var(--leak-depth)));
+}
+
+.lacquer.cut-bottom {
+  --bot-cut: var(--cut);
+  --edge-bot: linear-gradient(calc(0deg - var(--cut-angle)),
+    transparent var(--cut-d),
+    var(--turquoise) var(--cut-d),
+    var(--turquoise) calc(var(--cut-d) + var(--line-w)),
+    var(--leak) calc(var(--cut-d) + var(--line-w)),
+    transparent calc(var(--cut-d) + var(--leak-depth)));
+}
+
+/* Faint hairlines at the cut angle, fading out by a mask */
+.lacquer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    calc(0deg - var(--cut-angle)),
+    var(--hairline) 0 1px,
+    transparent 1px var(--hairline-gap)
+  );
+  -webkit-mask-image: linear-gradient(115deg, #000 0%, transparent 55%);
+  mask-image: linear-gradient(115deg, #000 0%, transparent 55%);
+}
+
+/* Hero hairlines: the layer is taller than the panel so the drift (JS sets --hl-y, under one line period)
+   never exposes an edge. Only transform changes. */
+#hero.lacquer::before {
+  inset: -60px 0;
+  transform: translate3d(0, var(--hl-y, 0px), 0);
+  will-change: transform;
+}
+
+.lacquer > * { position: relative; z-index: 1; }
+
+/* ======================================================================
+   Stages (hero + chapter title views)
+   ====================================================================== */
+.stage {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--header-h) + 2rem) 1.5rem var(--safe-zone);
+  text-align: center;
+}
+
+.stage-inner {
+  max-width: 60rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.stage-big {
+  margin: 0;
+  font-size: clamp(2.25rem, 6vw, 5rem);
+  line-height: 1.1;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.stage-small {
+  margin: 0;
+  max-width: 42rem;
+  font-size: 1rem;
+}
+
+/* ----- Hero: dark lacquer ----- */
+#hero {
+  z-index: 3;                          /* sits over the paper that opens beneath it */
+  padding-bottom: calc(var(--safe-zone) + var(--cut));
+}
+
+#hero .stage-big { color: var(--on-dark); }
+
+#hero .stage-big::after {               /* thin turquoise line under the headline */
+  content: "";
+  display: block;
+  width: 72px;
+  height: var(--line-w);
+  margin: 1.25rem auto 0;
+  background: var(--turquoise);
+  transform: scaleX(var(--ul, 1));      /* the intro grows it from the center */
+}
+
+#hero .stage-small { color: var(--on-dark-2); }
+
+.stage-logo { width: auto; height: clamp(80px, 14vw, 160px); }
+
+/* ----- Intro: the hero is empty until the logo has formed (class set by the inline script in the head) ----- */
+html.intro-pending #header,
+html.intro-pending #progress,
+html.intro-pending #hero .stage-big,
+html.intro-pending #hero .stage-small { visibility: hidden; }
+
+/* Headline words, each behind a mask, for the calm rise of the intro */
+.hero-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.hero-word-in { display: inline-block; }
+
+/* ----- Hero lockup (reveal and full lockup, inline SVG) ----- */
+.hero-lockup {
+  --lockup-hairline: 1.6;       /* width of the arrows and of the traced outline, in logo units */
+  --lockup-pen: 46;             /* mask stroke width in logo units; 46 covers the mark with zero missing pixels */
+  width: var(--hero-lockup-width);
+  max-width: none;
+  height: auto;
+  flex: none;
+  display: block;
+  overflow: visible;            /* the thin lines start outside the screen */
+  margin-bottom: 0.75rem;       /* breathing room above the headline */
+  transform: translateY(var(--hero-lockup-lift));
+}
+.hero-lockup.is-pending { visibility: hidden; }       /* until main.js has set the first frame */
+.hero-lockup .pen path { stroke-width: var(--lockup-pen); stroke-dasharray: 1 2; }
+.hero-lockup .contours path { stroke: var(--turquoise); stroke-width: var(--lockup-hairline); }
+.hero-lockup .arrow line { stroke: var(--turquoise); stroke-width: var(--lockup-hairline); stroke-linecap: round; }
+.hero-lockup .arrow { opacity: 0; }
+
+/* ----- Chapter title views: light with company tint wash ----- */
+.chapter-title {
+  z-index: 1;
+  --tint: var(--paper);
+  background-color: var(--paper);
+  /* band tilted by the cut angle (perpendicular axis, same as the panel edges) plus a soft lift behind the text */
+  background-image:
+    radial-gradient(ellipse 55% 42% at 50% 48%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%),
+    linear-gradient(calc(180deg - var(--cut-angle)), var(--tint) 0%, var(--tint) 64%, var(--paper) 88%);   /* reaches the paper colour before the bottom edge on its whole width (the band is tilted), so no seam shows */
+  color: var(--navy-900);
+}
+
+.chapter-title[data-tint="import"] { --tint: var(--tint-import); }
+.chapter-title[data-tint="mis"] { --tint: var(--tint-mis); }
+.chapter-title[data-tint="manufacturing"] {
+  --tint: var(--tint-manufacturing);
+  /* same as .chapter-title, plus a paper stop at the top: no seam under the lifted quiet strip */
+  /* the tilted gradient is already about 12% along its length at the top-right corner, so paper holds to 14% */
+  background-image:
+    radial-gradient(ellipse 55% 42% at 50% 48%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%),
+    linear-gradient(calc(180deg - var(--cut-angle)), var(--paper) 0%, var(--paper) 14%, var(--tint) 42%, var(--tint) 64%, var(--paper) 88%);
+}
+
+.chapter-title .stage-big { color: var(--navy-900); }
+
+/* Import title scene: logo on the start side, text block beside it (the entrance is driven by JS on scroll).
+   Without JS or with reduced motion this is simply the final composition. */
+#chapter-import-title { overflow-x: clip; }   /* the logo (scaled) and the text start past the screen sides: no sideways scroll; vertical stays visible */
+.stage-inner.scene {
+  position: relative;
+  width: 100%;
+  max-width: 72rem;
+  flex-direction: row;
+  justify-content: center;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+.stage-inner.scene .stage-logo {      /* larger than the other chapter logos: this scene is built around it */
+  width: clamp(240px, 27vw, 390px);
+  height: auto;
+  aspect-ratio: 13 / 7;               /* the shared logo box proportion (260 x 140) */
+  max-width: none;
+  flex-shrink: 0;
+}
+.scene-text { max-width: 36rem; text-align: start; }
+.scene-text .chapter-label { margin-bottom: 0.9rem; }
+.scene-text .stage-big { font-size: clamp(2.3rem, 4.8vw, 3.9rem); }
+.scene-blurb {
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.6;
+  color: rgba(15, 34, 64, 0.78);
+}
+.scene-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.scene-tag {
+  position: relative;
+  padding: 0.4rem 1.1rem 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--navy-900);
+  background: rgba(15, 34, 64, 0.06);
+  border-radius: var(--shape-radius) 0 var(--shape-radius) var(--shape-radius);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 7px, 100% 100%, 0 100%);
+}
+.scene-cta {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.6rem 0.75rem 1.3rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+  color: var(--on-dark);
+  background: var(--navy-900);
+}
+.scene-cta-arrow { display: inline-block; margin-inline-start: 0.4rem; }
+/* the same scene on a dark lacquer panel (MIS): light text, turquoise button */
+/* Dark scene panel: taller than the screen, with a sticky stage inside. The stage covers the whole screen
+   (it overscans the cut by --cut above and below), so navy fills the screen while the scene plays. */
+.chapter-content.scene-panel {   /* two classes: must win over .chapter-content, which comes later in this file */
+  --scene-hold: 181vh;                  /* scroll length of the part where the stage stays (JS reads it) */
+  display: block;
+  min-height: 0;
+  padding: 0;
+  height: calc(100vh + 2 * var(--cut) + var(--scene-hold));
+  margin-bottom: calc(-1 * var(--scene-lift, 0px));   /* JS sets --scene-lift (the lift amount): the light section follows the rising edge */
+}
+.scene-panel > .scene-stage {
+  position: sticky;
+  top: calc(-1 * var(--cut));
+  height: calc(100vh + 2 * var(--cut));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+  overflow-x: clip;                     /* the logo and the text move past the screen sides: no sideways scroll; vertical stays visible */
+}
+.reduced-motion .chapter-content.scene-panel { --scene-hold: 0px; }
+/* Manufacturing title: taller than the screen by a hold, with a sticky stage (the MIS pattern), so the scene stays
+   on the screen while the logo holds at the centre and the text comes in. The stage takes the .stage paddings. */
+#chapter-manufacturing-title {
+  --mfg-hold: 100vh;                     /* scroll length of the part where the stage stays (JS reads the element height) */
+  display: block;
+  min-height: 0;
+  padding: 0;
+  height: calc(100vh + var(--mfg-hold));
+}
+#chapter-manufacturing-title > .scene-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--header-h) + 2rem) 1.5rem var(--safe-zone);
+  overflow-x: clip;                     /* the logo starts off the screen at the end side: no sideways scroll; vertical stays visible */
+}
+.reduced-motion #chapter-manufacturing-title { --mfg-hold: 0px; }
+.scene-panel .stage-big { color: var(--on-dark); }
+.scene-panel .chapter-label { color: var(--on-dark-2); }
+.scene-panel .scene-blurb { color: var(--on-dark-2); }
+.scene-panel .scene-cta { color: var(--navy-900); background: #00BDD4; }   /* the logo's own cyan */
+html[dir="rtl"] .scene-cta-arrow { transform: scaleX(-1); }
+@media (max-width: 799px) {
+  .stage-inner.scene { flex-direction: column; }
+  .scene-text { text-align: center; }
+  .scene-tags { justify-content: center; }
+}
+
+.chapter-label {
+  color: var(--navy-900);
+  font-size: 0.8rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* One shared logo box, natural colors, no filter / shadow / outline / plate */
+.chapter-title .stage-logo {
+  width: var(--logo-box-w);
+  height: var(--logo-box-h);
+  max-width: 70vw;
+  object-fit: contain;
+}
+
+/* ======================================================================
+   Light paper areas
+   ====================================================================== */
+.paper {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+}
+
+.block { padding: 6rem 1.5rem; }
+
+#group-intro {
+  position: relative;
+  overflow: hidden;
+  /* teal glow stays behind the text; the lower part dissolves into the Import title tint so no edge shows */
+  background-image:
+    radial-gradient(ellipse 60% 45% at 50% 45%, rgba(99, 199, 196, 0.14), rgba(99, 199, 196, 0) 100%),
+    linear-gradient(to bottom, rgba(220, 232, 247, 0) 0%, rgba(220, 232, 247, 0) 55%, var(--tint-import) 100%);
+  /* height follows the content (no minimum), with a lower padding that sets the gap to the next title */
+  padding-bottom: 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;        /* content sits under the top edge, so it follows the hero edge closely */
+  padding-top: 4rem;                  /* trial value: tuned by eye */
+  color: var(--navy-900);
+}
+
+#group-intro::before {                 /* decoration only, not needed for reading */
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-bottom: 2rem;
+  background: var(--turquoise);
+  opacity: var(--intro-fade, 1);
+}
+
+.intro-text {
+  position: relative;
+  z-index: 1;
+  opacity: var(--intro-fade, 1);                                   /* JS: 1 to 0 on scroll */
+  transform: translate3d(0, calc((1 - var(--intro-fade, 1)) * -30px), 0);   /* 30 = INTRO_DRIFT_PX */
+  max-width: 50rem;
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  line-height: 1.55;
+  font-weight: 400;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.quiet {
+  height: var(--quiet-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#chapter-mis-quiet { height: 0; }   /* MIS only: the Manufacturing scene follows the lifted edge directly (the other quiet strips keep --quiet-h) */
+#chapter-manufacturing-quiet { height: 0; }   /* the MSO panel follows the Manufacturing scene directly (no line) */
+
+/* ======================================================================
+   Chapter content: full-width lacquer panel with slanted top and bottom
+   ====================================================================== */
+.chapter-content {
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--cut) + 5rem) 1.5rem calc(var(--cut) + var(--safe-zone) + 2rem);
+}
+
+/* MSO scene (navy): taller than the screen by a hold, with a sticky stage that covers the whole screen
+   (it overscans the cut by --cut above and below, as in the MIS panel). Not a .scene-panel: the MIS code
+   runs on every .scene-panel. The motion is in main.js (MSO scene); without JS or with reduced motion
+   this is the final composition. */
+#chapter-mso-content {
+  --mso-hold: 100vh;                     /* scroll length of the part where the stage stays (JS reads the element height) */
+  display: block;
+  min-height: 0;
+  padding: 0;
+  /* JS sets --mso-exit (the exit phase after the hold, MSO_EXIT_VH) and --scene-lift (the lift amount) in px;
+     both are 0 without JS or with reduced motion */
+  height: calc(100vh + 2 * var(--cut) + var(--mso-hold) + var(--mso-exit, 0px));
+  margin-bottom: calc(-1 * var(--scene-lift, 0px));   /* the quiet strip and Contact follow the rising edge */
+}
+#chapter-mso-content > .scene-stage {
+  position: sticky;
+  top: calc(-1 * var(--cut));
+  height: calc(100vh + 2 * var(--cut));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+  overflow-x: clip;                     /* the M and the SO start off the screen at the sides: no sideways scroll */
+}
+.reduced-motion #chapter-mso-content { --mso-hold: 0px; }
+#mso-logo { overflow: visible; }        /* the M and the SO move outside the svg box while they enter */
+#chapter-mso-content .chapter-label { color: var(--on-dark-2); }
+#chapter-mso-content .scene-blurb { color: var(--on-dark-2); }
+#chapter-mso-content .scene-cta { color: var(--navy-900); background: var(--turquoise); }   /* #63C7C4, the MSO logo's own M colour */
+
+/* ======================================================================
+   Contact (light paper) and footer (navy-950)
+   ====================================================================== */
+.contact {
+  /* Contact + the footer fill one screen at the end of the page (the footer below reserves the safe zone).
+     The footer height is an estimate for a one-line footer: 2rem top padding + one 0.8rem line + --safe-zone. */
+  --contact-footer-h: calc(2rem + 2.9rem + var(--safe-zone));   /* about 149px, measured: padding + one text line with its margins + safe zone */
+  --contact-ring: 64px;                 /* ring diameter */
+  --contact-icon: 28px;                 /* icon size inside the ring */
+  --contact-ring-gap: 1.25rem;          /* ring to its detail */
+  --contact-stack-gap: 2.5rem;          /* between items when stacked (below 800px) */
+  --contact-row-max: 60rem;             /* width of the three-column row */
+  --contact-line-opacity: 0.5;          /* the connection hairline */
+  /* Scroll length where the stage stays (the entry plays). 0 here, so without JS, without the libraries or with reduced
+     motion there is no hold; main.js sets it in px (CONTACT_HOLD_VH, 50vh) when the motion runs. */
+  --contact-hold: 0px;
+
+  z-index: 2;                           /* position: relative comes from .paper */
+  display: block;
+  padding: 0;
+  color: var(--ink);
+  text-align: center;
+  height: calc(100vh - var(--contact-footer-h) + var(--contact-hold));
+}
+/* Sticky stage (not .scene-stage: no scene rules apply); it holds the content, centred between the header and the
+   footer allowance */
+.contact-stage {
+  position: sticky;
+  top: 0;
+  height: calc(100vh - var(--contact-footer-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--header-h) 1.5rem 2rem;
+}
+
+.contact h2 {
+  margin: 0 0 3rem;
+  color: var(--navy-900);               /* headings on light */
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+/* Three equal columns; each column centres its ring, so the ring centres sit at 1/6, 3/6 and 5/6 of the row */
+.contact-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: var(--contact-row-max);
+  font-style: normal;
+}
+.contact-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--contact-ring-gap);
+  padding: 0 1rem;
+}
+/* The connection: one hairline from the first ring centre to the last, behind the rings (logical insets: RTL mirrors) */
+.contact-line {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--contact-ring) / 2 - 0.5px);
+  inset-inline: calc(100% / 6);
+  height: 1px;
+  background: var(--turquoise);
+  opacity: var(--contact-line-opacity);
+}
+.contact-ring {
+  position: relative;
+  z-index: 1;                           /* above the hairline; the paper background hides the line inside the ring */
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--contact-ring);
+  height: var(--contact-ring);
+  border: 1px solid var(--turquoise);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.contact-icon {                         /* not mirrored in RTL */
+  width: var(--contact-icon);
+  height: var(--contact-icon);
+  fill: none;
+  stroke: var(--navy-900);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contact-detail {
+  position: relative;
+  z-index: 1;                           /* stacked layout: the vertical hairline passes behind the text */
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  background: var(--paper);
+}
+.contact-address { max-width: 18rem; }  /* the address may wrap on two lines */
+.contact-detail a { white-space: nowrap; }   /* a number or the email never breaks inside */
+.contact-detail a:hover,
+.contact-detail a:focus-visible { text-decoration: underline var(--turquoise); }
+
+/* Below 800px: the items stack and the hairline runs vertically through the ring centres */
+@media (max-width: 799px) {
+  .contact-row {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--contact-stack-gap);
+  }
+  .contact-item { padding: 0; }
+  .contact-line {
+    top: calc(var(--contact-ring) / 2);
+    bottom: 0;
+    inset-inline: auto;
+    inset-inline-start: calc(50% - 0.5px);
+    width: 1px;
+    height: auto;
+  }
+}
+
+.contact .placeholder-line { color: var(--ink); }   /* the base rule is for dark backgrounds */
+
+/* Fit on short screens (main.js contactFit sets the class from the measured content height; without JS neither
+   class is set). Compact: spacing only (no font, ring or icon size change), a small gap kept under the header. */
+.contact.contact-compact {
+  --contact-ring-gap: 0.75rem;
+  --contact-stack-gap: 1.5rem;
+}
+.contact.contact-compact .contact-stage { padding: calc(var(--header-h) + 0.5rem) 1.5rem 1rem; }
+.contact.contact-compact h2 { margin-bottom: 1.5rem; }
+/* Tall (still does not fit when compact): natural height, not sticky, no hold. position stays relative, so the
+   stage remains the title's offsetParent (main.js reads contactTitle.offsetTop). */
+.contact.contact-tall { height: auto; }
+.contact.contact-tall .contact-stage { position: relative; height: auto; }
+
+.site-footer {
+  position: relative;
+  z-index: 2;
+  padding: 2rem var(--page-pad) var(--safe-zone);
+  background: var(--navy-950);
+  color: var(--on-dark);
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+/* One centred row: legal text, a wide space, the two policy buttons. Flex follows the writing direction, so RTL
+   mirrors; the wide space is a column gap, so when the buttons wrap to a second line (narrow) nothing offsets them.
+   min-height 2.88rem = the old paragraph (0.8rem margins + one 1.6 line), so the desktop footer height is unchanged
+   (--contact-footer-h). */
+.site-footer .footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(2.5rem, 8vw, 7rem);
+  row-gap: 0.75rem;
+  min-height: 2.88rem;
+}
+.site-footer .footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  margin: 0;
+}
+.site-footer .footer-year { font-weight: 700; color: var(--on-dark); }
+.site-footer .footer-group { font-weight: 600; color: var(--turquoise); }   /* approved exception: turquoise small text on dark */
+.site-footer .footer-rights { font-weight: 400; color: var(--on-dark-2); }
+.site-footer .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+
+/* Policy buttons: the .btn shape with a thin turquoise outline. The border is clipped by the .btn cut, so the .btn
+   cut line (::after) is moved onto the border-box corner and drawn on the inner side of the cut, where it joins the
+   clipped top and right borders. Inactive placeholders: no hover, not-allowed cursor, no dashed underline. */
+.site-footer .footer-btn {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--on-dark);
+  background: transparent;
+  border: var(--line-w) solid var(--turquoise);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+.site-footer .footer-btn::after {
+  top: calc(-1 * var(--line-w));
+  right: calc(-1 * var(--line-w));
+  background: linear-gradient(
+    to bottom left,
+    transparent 50%,
+    var(--turquoise) 50%,
+    var(--turquoise) calc(50% + var(--line-w)),
+    transparent calc(50% + var(--line-w))
+  );
+}
+/* Prepared for later: applies only once a button is a real link (has an href and no aria-disabled) */
+.site-footer .footer-btn[href]:not([aria-disabled="true"]) { cursor: pointer; }
+.site-footer .footer-btn[href]:not([aria-disabled="true"]):hover,
+.site-footer .footer-btn[href]:not([aria-disabled="true"]):focus-visible {
+  background: var(--turquoise);
+  color: var(--navy-900);
+}
+
+/* Visually hidden, still read by screen readers (the MSO heading) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ======================================================================
+   Placeholders (clearly marked)
+   ====================================================================== */
+.placeholder { border: 1px dashed var(--turquoise); }
+
+.placeholder-line {
+  margin-top: 2rem;
+  padding: 0.75rem 1.25rem;
+  color: var(--on-dark);
+  font-size: 0.85rem;
+}
+
+.btn.placeholder { border: 0; cursor: not-allowed; }
+
+.placeholder-link {
+  text-decoration: underline dashed var(--turquoise);
+  cursor: not-allowed;
+}
+
+/* ======================================================================
+   Reduced motion: same colors, static cut edges, nothing moves
+   ====================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 720px) {
+  :root { --logo-box-w: 200px; --logo-box-h: 110px; }
+  .site-nav { font-size: 0.75rem; gap: 0.35rem; }
+  :root { --progress-gap: 12px; --progress-label-spacing: 0.12em; --progress-label-size: 0.6rem; }
+}
+
+/* Phones (narrow portrait, or short landscape with touch): no progress line, and the space kept for it is given back.
+   display: none also takes it out of clicks and keyboard focus; the intro's inline visibility/opacity cannot bring it back.
+   Every rule that reserves the line's space reads --safe-zone, so they all follow. */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  :root { --safe-zone: 24px; }
+  #progress { display: none; }
+}
+
+
+/* ======================================================================
+   Hide at rest: the fixed header and the progress line fade out when the page stops moving
+   and come back on movement. Behavior is in js/chrome-idle.js (add ?idle=0 to the address to switch it off).
+   ====================================================================== */
+
+/* The header and the progress line fade out at rest and come back on movement.
+   They keep their own compositing layers all the time: without it the layers are created and dropped at each
+   fade, and on a real Chrome (devicePixelRatio 1.8) that left stale navy paint of the hero at rest. */
+#header,
+#progress { will-change: opacity; }
+
+html.idle-on #header,
+html.idle-on #progress { transition: opacity 0.45s ease; }
+html.is-idle #header,
+html.is-idle #progress { opacity: 0; pointer-events: none; }
+html.is-idle #progress .seg { pointer-events: none; }
+html.reduced-motion #header,
+html.reduced-motion #progress { transition: none; }
+
+
+/* ======================================================================
+   Header menu: when the tabs do not fit beside the header logo and the language button, a menu button replaces
+   them and opens a floating panel over the blurred page. js/header-menu.js measures and sets html.nav-compact.
+   All lengths, colours and timings here are TEST values: tune by eye.
+   ====================================================================== */
+:root {
+  --menu-dim: rgba(10, 24, 48, 0.34);          /* veil over the page while the panel is open */
+  --menu-dim-solid: rgba(10, 24, 48, 0.78);    /* fallback veil where backdrop blur is not supported */
+  --menu-blur: 6px;
+  --menu-drop: -6vh;                           /* the panel drops down from this offset */
+  --menu-link-size: clamp(1.15rem, 1rem + 1.2vw, 1.6rem);
+  --menu-link-h: 56px;                         /* touch target height of each link */
+  --menu-pad: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+/* Menu button: next to the language button at the far end, same outline family, theme per item (main.js) */
+.site-header .menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  height: calc(1.6em + 1rem + 2 * var(--line-w));   /* the language button's height: one text line + padding + border */
+  border: var(--line-w) solid var(--turquoise);
+}
+html.nav-compact .site-header .site-nav { display: none; }
+html.nav-compact .site-header .menu-btn { display: inline-flex; }
+html.nav-compact .site-header .lang-btn { margin-inline-start: auto; }   /* the tabs no longer push it to the far end */
+
+/* Overlay: covers the visible viewport, dims and blurs the page; above the header and the progress line */
+.menu-overlay {
+  position: fixed;
+  inset: 0;                                    /* the visible fixed viewport (not 100vh): mobile browser bars do not cut the panel */
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--menu-dim);
+  -webkit-backdrop-filter: blur(var(--menu-blur));
+  backdrop-filter: blur(var(--menu-blur));
+  opacity: 0;
+  transition: opacity 0.3s ease;               /* closing */
+}
+.menu-overlay[hidden] { display: none; }
+.menu-overlay.is-open { opacity: 1; transition: opacity 0.4s ease; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .menu-overlay { background: var(--menu-dim-solid); }
+}
+
+/* Panel: navy, cut corner top right (physical, also in RTL), thin turquoise line along the border and the cut */
+.menu-panel {
+  position: relative;
+  width: 90%;
+  height: 90%;
+  background: var(--navy-900);
+  color: var(--on-dark);
+  border: var(--line-w) solid var(--turquoise);
+  border-radius: var(--shape-radius) 0 var(--shape-radius) var(--shape-radius);
+  clip-path: polygon(0 0, calc(100% - var(--shape-cut-x)) 0, 100% var(--shape-cut-y), 100% 100%, 0 100%);
+  opacity: 0;
+  transform: translateY(var(--menu-drop));
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.55, 0, 0.75, 0.2);   /* closing */
+}
+.menu-overlay.is-open .menu-panel {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);  /* opening */
+}
+.menu-panel::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--line-w));
+  right: calc(-1 * var(--line-w));
+  width: var(--shape-cut-x);
+  height: var(--shape-cut-y);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom left,
+    transparent 50%,
+    var(--turquoise) 50%,
+    var(--turquoise) calc(50% + var(--line-w)),
+    transparent calc(50% + var(--line-w))
+  );
+}
+/* Scrolls inside itself when the height is too small (phone landscape) */
+.menu-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: var(--menu-pad);
+  padding-top: max(var(--menu-pad), calc(var(--shape-cut-y) + 0.5rem));   /* the close button stays below the cut */
+}
+
+/* Close button: the header button family on the navy panel, at the inline end (mirrors in RTL) */
+.menu-close {
+  align-self: flex-end;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(1.6em + 1rem + 2 * var(--line-w));
+  color: var(--on-dark);
+  background: var(--btn-wash-dark);
+  border: var(--line-w) solid var(--turquoise);
+}
+.menu-close:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 3px; }
+
+/* The same six links as the header tabs, large touch targets */
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  margin-block: auto;                          /* centred in the panel when there is room */
+  padding-block: 1rem 0.5rem;
+}
+.menu-nav a {
+  display: flex;
+  align-items: center;
+  min-height: var(--menu-link-h);
+  font-size: var(--menu-link-size);
+  line-height: 1.25;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(201, 214, 232, 0.16);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;   /* closing: all together */
+}
+.menu-nav a:last-child { border-bottom: 0; }
+.menu-overlay.is-open .menu-nav a {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.15s + var(--i, 0) * 0.055s);   /* one after another */
+}
+.menu-nav a:hover,
+.menu-nav a:focus-visible { color: var(--turquoise); text-decoration: underline; text-underline-offset: 6px; outline: none; }
+
+/* While open the page does not scroll. Where the page has a classic scrollbar (not an overlay one), its gutter is kept
+   so nothing shifts (header-menu.js adds menu-lock-gutter only then). */
+html.menu-lock { overflow: hidden; }
+html.menu-lock.menu-lock-gutter { scrollbar-gutter: stable; }

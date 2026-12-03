@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Massoud Pharma Group</title>
+  <!-- Intro: when it will play, the hero is empty from the first paint. Failsafe: everything shows after 10 s. -->
+  <script>
+    (function () {
+      var d = document.documentElement, h = location.hash;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (window.scrollY > 2 || (h.length > 1 && h !== '#hero')) return;
+      d.classList.add('intro-pending');
+      window.__introFailsafe = setTimeout(function () { d.classList.remove('intro-pending'); }, 10000);
+    })();
+  </script>
+  <link rel="stylesheet" href="vendor/lenis.css">
+  <link rel="stylesheet" href="css/style.css">
+  <noscript><style>.hero-lockup.is-pending { visibility: visible; }</style></noscript>
+</head>
+<body>
+
+  <!-- 1. Header (fixed) -->
+  <header id="header" class="site-header" data-theme="dark">
+    <a id="header-logo" class="header-logo" href="#hero" aria-label="Massoud Pharma Group, Home"><svg viewBox="26.4 92.5 830.9 219.9" aria-hidden="true" focusable="false"></svg></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#hero">Home</a>
+      <span class="sep" aria-hidden="true">|</span>
+      <a href="#chapter-import">Import &amp; Distribution</a>
+      <span class="sep" aria-hidden="true">|</span>
+      <a href="#chapter-mis">MIS</a>
+      <span class="sep" aria-hidden="true">|</span>
+      <a href="#chapter-manufacturing">Manufacturing</a>
+      <span class="sep" aria-hidden="true">|</span>
+      <a href="#chapter-mso">MSO</a>
+      <span class="sep" aria-hidden="true">|</span>
+      <a href="#contact">Contact</a>
+    </nav>
+    <!-- Placeholder link: the Arabic version does not exist yet (no href) -->
+    <a class="btn lang-btn" aria-disabled="true" data-placeholder="language-switch">
+      <svg class="lang-globe" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3 12h18M4.2 7.5h15.6M4.2 16.5h15.6"/>
+        <path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9s1.3-6.5 3.8-9z"/>
+      </svg>
+      <span class="lang-full" lang="ar">العربية</span>
+      <span class="lang-short" aria-hidden="true">AR</span>
+    </a>
+    <!-- Menu button: shown instead of the tabs when they do not fit (js/header-menu.js) -->
+    <button type="button" id="menu-btn" class="btn menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+      <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Header menu panel: floating over the blurred page (js/header-menu.js). The same six links as the header tabs. -->
+  <div id="site-menu" class="menu-overlay" hidden>
+    <div class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-btn">
+      <div class="menu-scroll" data-lenis-prevent>
+        <button type="button" class="btn menu-close" aria-label="Close menu">
+          <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 5l14 14M19 5L5 19"/>
+          </svg>
+        </button>
+        <nav class="menu-nav" aria-label="Main">
+          <a href="#hero" style="--i:0">Home</a>
+          <a href="#chapter-import" style="--i:1">Import &amp; Distribution</a>
+          <a href="#chapter-mis" style="--i:2">MIS</a>
+          <a href="#chapter-manufacturing" style="--i:3">Manufacturing</a>
+          <a href="#chapter-mso" style="--i:4">MSO</a>
+          <a href="#contact" style="--i:5">Contact</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script src="js/header-menu.js"></script>
+
+  <!-- Fixed chapter progress line -->
+  <nav id="progress" class="progress-line" data-theme="light" aria-label="Chapters">
+    <a class="seg" href="#chapter-import" data-chapter="chapter-import"><span class="seg-label">Import &amp; Distribution</span><span class="seg-track"><span class="seg-fill"></span><span class="seg-marker"></span></span></a>
+    <a class="seg" href="#chapter-mis" data-chapter="chapter-mis"><span class="seg-label">MIS</span><span class="seg-track"><span class="seg-fill"></span><span class="seg-marker"></span></span></a>
+    <a class="seg" href="#chapter-manufacturing" data-chapter="chapter-manufacturing"><span class="seg-label">Manufacturing</span><span class="seg-track"><span class="seg-fill"></span><span class="seg-marker"></span></span></a>
+    <a class="seg" href="#chapter-mso" data-chapter="chapter-mso"><span class="seg-label">MSO</span><span class="seg-track"><span class="seg-fill"></span><span class="seg-marker"></span></span></a>
+  </nav>
+
+  <main>
+
+    <!-- 2. Hero (pinned stage) -->
+    <section id="hero" class="stage lacquer cut-bottom" data-stage="hero" data-theme="dark">
+      <div class="stage-inner">
+        <svg id="logo" focusable="false" class="hero-lockup is-pending" viewBox="26.4 92.5 1549.6 219.9" role="img" aria-label="Massoud Pharma Group">
+              <defs>
+                <mask id="draw" maskUnits="userSpaceOnUse" x="0" y="0" width="883.8" height="404.6">
+                  <g class="pen" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+                    <path id="pen-mp" pathLength="1" d="M42.24 325.75L86.54 131.40A23.65 23.65 0 0 1 131.32 127.30L194.71 274.63A24.7 24.7 0 0 0 242.10 264.87L242.10 134.60A23.65 23.65 0 0 1 287.47 125.26L351.71 274.56A24.7 24.7 0 0 0 399.10 264.80L399.10 246.25A44.25 44.25 0 0 1 443.35 202.00L535.20 202.00A44.35 44.35 0 0 0 535.20 113.35 H377.00"/>
+                    <path id="pen-g" pathLength="1" d="M840.5 113.35H721.1A88.95 88.95 0 0 0 721.1 291.25H794.2A44.65 44.65 0 0 0 794.2 201.95H718.2"/>
+                  </g>
+                </mask>
+                <!-- Vertical line pen: runs top to bottom in lockup units, drawn with a dashoffset attribute -->
+                <mask id="line-mask" maskUnits="userSpaceOnUse" x="16000" y="-400" width="1400" height="4800">
+                  <path id="line-pen" pathLength="1" d="M16716.7 -100V4140" fill="none" stroke="#fff" stroke-width="400" stroke-linecap="round" stroke-dasharray="1 2"/>
+                </mask>
+                <!-- Text sweep: two slanted bands (MASSOUD, then PHARMA GROUP). Points are set by main.js -->
+                <clipPath id="text-clip" clipPathUnits="userSpaceOnUse">
+                  <polygon id="clip-a" points="0,0 0,0 0,0 0,0"/>
+                  <polygon id="clip-b" points="0,0 0,0 0,0 0,0"/>
+                </clipPath>
+              </defs>
+              <g id="mark-shift"><g id="mark-settle">
+              <g id="logo-art" fill="#63C7C4">
+                <path d="M597.9,157.7c0,34.6-28.1,62.7-62.7,62.7h-91.8c-14.2,0-25.8,11.6-25.8,25.8v23.8c0,16.8-10,32-25.5,38.6 c-21.3,9.2-46.1-0.7-55.3-22.1l-66.3-154.1c-0.8-1.9-2.7-3.1-4.7-3.1l0,0c-2.8,0-5.2,2.3-5.2,5.2v135.5c0,16.8-10,32-25.5,38.6 c-21.3,9.2-46.1-0.7-55.3-22.1l-65.4-152.1c-0.7-1.5-2-2.6-3.6-3c-2.8-0.7-5.5,1.1-6.2,3.9L64.3,312.1H26.4l42.1-184.7 c5.1-22.6,27.7-36.8,50.3-31.7c13.1,3,24.1,12.1,29.4,24.4L213.7,272c1.1,2.6,4.2,3.8,6.8,2.7c1.9-0.8,3.1-2.7,3.1-4.7V134.6 c0-23.2,18.9-42.1,42.1-42.1h0.1c16.8,0,32,10,38.6,25.5l66.3,154.1c1.1,2.6,4.2,3.8,6.8,2.7c1.9-0.8,3.1-2.7,3.1-4.7v-23.8 c0-34.6,28.1-62.7,62.7-62.7h91.8c14.2,0,25.8-11.6,25.8-25.8s-11.6-25.8-25.8-25.8H380.6V94.9h154.6 C569.7,94.9,597.9,123,597.9,157.7z"/>
+                <path id="fill-g" d="M857.3,246.6c0,34.8-28.3,63.1-63.1,63.1h-73.1c-59.2,0-107.4-48.2-107.4-107.4S661.9,94.9,721.1,94.9h116.6 v36.9H721.1c-38.9,0-70.5,31.6-70.5,70.5s31.6,70.5,70.5,70.5h73.1c14.5,0,26.2-11.7,26.2-26.2c0-14.5-11.7-26.2-26.2-26.2h-76 c-10.2,0-18.5-8.3-18.5-18.5c0-10.2,8.3-18.5,18.5-18.5h76C829,183.5,857.3,211.8,857.3,246.6z"/>
+              </g>
+              <g id="contours" class="contours" visibility="hidden" fill="none" stroke-linejoin="round">
+                <path id="c-mp-a" pathLength="1" d="M597.9,157.7c0,34.6-28.1,62.7-62.7,62.7h-91.8c-14.2,0-25.8,11.6-25.8,25.8v23.8c0,16.8-10,32-25.5,38.6 c-21.3,9.2-46.1-0.7-55.3-22.1l-66.3-154.1c-0.8-1.9-2.7-3.1-4.7-3.1l0,0c-2.8,0-5.2,2.3-5.2,5.2v135.5c0,16.8-10,32-25.5,38.6 c-21.3,9.2-46.1-0.7-55.3-22.1l-65.4-152.1c-0.7-1.5-2-2.6-3.6-3c-2.8-0.7-5.5,1.1-6.2,3.9L64.3,312.1H26.4l42.1-184.7 c5.1-22.6,27.7-36.8,50.3-31.7c13.1,3,24.1,12.1,29.4,24.4L213.7,272c1.1,2.6,4.2,3.8,6.8,2.7c1.9-0.8,3.1-2.7,3.1-4.7V134.6 c0-23.2,18.9-42.1,42.1-42.1h0.1c16.8,0,32,10,38.6,25.5l66.3,154.1c1.1,2.6,4.2,3.8,6.8,2.7c1.9-0.8,3.1-2.7,3.1-4.7v-23.8 c0-34.6,28.1-62.7,62.7-62.7h91.8c14.2,0,25.8-11.6,25.8-25.8s-11.6-25.8-25.8-25.8H380.6V94.9h154.6 C569.7,94.9,597.9,123,597.9,157.7z"/>
+                <path id="c-mp-b" pathLength="1" d="M597.9,157.7c0,34.6-28.1,62.7-62.7,62.7h-91.8c-14.2,0-25.8,11.6-25.8,25.8v23.8c0,16.8-10,32-25.5,38.6 c-21.3,9.2-46.1-0.7-55.3-22.1l-66.3-154.1c-0.8-1.9-2.7-3.1-4.7-3.1l0,0c-2.8,0-5.2,2.3-5.2,5.2v135.5c0,16.8-10,32-25.5,38.6 c-21.3,9.2-46.1-0.7-55.3-22.1l-65.4-152.1c-0.7-1.5-2-2.6-3.6-3c-2.8-0.7-5.5,1.1-6.2,3.9L64.3,312.1H26.4l42.1-184.7 c5.1-22.6,27.7-36.8,50.3-31.7c13.1,3,24.1,12.1,29.4,24.4L213.7,272c1.1,2.6,4.2,3.8,6.8,2.7c1.9-0.8,3.1-2.7,3.1-4.7V134.6 c0-23.2,18.9-42.1,42.1-42.1h0.1c16.8,0,32,10,38.6,25.5l66.3,154.1c1.1,2.6,4.2,3.8,6.8,2.7c1.9-0.8,3.1-2.7,3.1-4.7v-23.8 c0-34.6,28.1-62.7,62.7-62.7h91.8c14.2,0,25.8-11.6,25.8-25.8s-11.6-25.8-25.8-25.8H380.6V94.9h154.6 C569.7,94.9,597.9,123,597.9,157.7z"/>
+              </g>
+              <g id="arrows" class="arrows" visibility="hidden">
+                <g class="arrow"><g class="arrow-move"><line x1="-150" y1="0" x2="0" y2="0"/></g></g>
+                <g class="arrow"><g class="arrow-move"><line x1="-150" y1="0" x2="0" y2="0"/></g></g>
+              </g>
+              </g></g>
+              <!-- Lockup parts from Pics/MPG-Text-logo.svg (paths copied verbatim), moved into the mark coordinates -->
+              <g id="lockup" transform="translate(26.4 92.5) scale(0.0543922)">
+                <g id="line-art"><path fill="#63C7C4" d="M16690.56 91.31l-23.11 1947.33 23.11 1952.13c0.74,62.34 51.52,62.43 52.26,0l23.12 -1953.63 -23.12 -1945.82c-0.73,-62.41 -51.53,-62.34 -52.26,0z"/></g>
+                <g id="text-art">
+                  <path fill="#63C7C4" d="M19128.12 287.42l0 1341.85 -187.24 0 0 -1139.01 -29.25 0 -349.12 1086.35 -198.93 0 -351.08 -1086.35 -27.3 0 0 1139.01 -187.23 0 0 -1341.85 327.65 0 337.41 1094.15 335.47 -1094.15 329.61 0zm4174.88 2527.37l-414.51 0 -64.12 240.05 -141.64 0 265.41 -1025.83 295.22 0 265.41 1025.83 -141.65 0 -64.11 -240.05zm-384.68 -126.74l354.86 0 -138.66 -538.26 -77.54 0 -138.66 538.26zm-390.66 -659.03l0 1025.83 -143.14 0 0 -870.76 -22.37 0 -266.89 830.5 -152.08 0 -268.39 -830.5 -20.87 0 0 870.76 -143.14 0 0 -1025.83 250.49 0 257.95 836.47 256.46 -836.47 251.98 0zm-1936.83 0l384.67 0c113.32,0 198.05,26.34 254.22,79.02 56.16,52.68 84.24,132.7 84.24,240.06 0,151.09 -59.14,250.5 -177.43,298.21l181.9 408.54 -156.55 0 -165.51 -378.72 -262.41 0 0 378.72 -143.14 0 0 -1025.83zm386.16 523.35c62.62,0 110.09,-17.15 142.4,-51.44 32.31,-34.3 48.46,-84.25 48.46,-149.85 0,-64.61 -16.15,-113.81 -48.46,-147.61 -32.31,-33.79 -80.27,-50.69 -143.88,-50.69l-241.53 0 0 399.6 243.02 0zm-746.99 262.43l-414.51 0 -64.12 240.05 -141.64 0 265.41 -1025.83 295.22 0 265.41 1025.83 -141.65 0 -64.11 -240.05zm-384.68 -126.74l354.86 0 -138.66 -538.26 -77.54 0 -138.66 538.26zm-390.66 -659.03l0 1025.83 -141.64 0 0 -451.78 -478.62 0 0 451.78 -143.14 0 0 -1025.83 143.14 0 0 447.31 478.62 0 0 -447.31 141.64 0zm-1646.09 0l375.73 0c114.32,0 199.3,27.83 254.96,83.5 55.67,55.66 83.51,140.65 83.51,254.97 0,117.29 -28.58,206.01 -85.73,266.14 -57.16,60.14 -141.41,90.21 -252.73,90.21l-232.59 0 0 331.01 -143.14 0 0 -1025.83zm374.24 569.58c129.23,0 193.84,-77.04 193.84,-231.11 0,-74.56 -15.42,-128.98 -46.23,-163.27 -30.81,-34.3 -80.02,-51.45 -147.61,-51.45l-231.1 0 0 445.82 231.1 0zm9775.27 -2311.17c140.43,0 248.34,27.3 323.76,81.91 75.42,54.61 126.78,127.75 154.08,219.42 27.3,91.67 40.96,205.12 40.96,340.34 0,166.43 -17.55,300.68 -52.66,402.75 -35.1,102.07 -90.36,177.17 -165.77,225.27 -75.42,48.11 -175.53,72.17 -300.36,72.17l-470.03 0 0 -1341.85 470.03 0zm0 1178.02c117.03,0 200.89,-43.24 251.6,-129.7 50.7,-86.46 76.06,-220.72 76.06,-402.75 0,-115.73 -10.73,-208.69 -32.18,-278.9 -21.46,-70.22 -55.91,-121.58 -103.38,-154.08 -47.45,-32.51 -111.49,-48.77 -192.11,-48.77l-282.8 0 0 1014.2 282.8 0zm-1632.57 185.28c-162.53,0 -283.45,-35.43 -362.76,-106.29 -79.32,-70.86 -118.98,-183.01 -118.98,-336.43l0 -920.58 187.24 0 0 924.47c0,182.03 96.87,273.06 290.6,273.06 101.42,0 177.16,-22.11 227.22,-66.31 50.06,-44.21 75.09,-113.12 75.09,-206.74l0 -924.47 185.29 0 0 920.58c0,153.42 -39.98,265.57 -119.96,336.43 -79.97,70.86 -201.21,106.29 -363.75,106.29zm-1642.31 0c-133.92,0 -239.89,-24.06 -317.91,-72.17 -78.02,-48.1 -134.25,-121.89 -168.71,-221.36 -34.45,-99.47 -51.68,-230.46 -51.68,-393 0,-161.22 17.23,-292.87 51.68,-394.95 34.46,-102.06 91.03,-178.13 169.69,-228.18 78.66,-50.06 184.3,-75.09 316.93,-75.09 132.63,0 238.27,25.03 316.94,75.09 78.66,50.06 135.22,125.8 169.68,227.22 34.45,101.42 51.68,234.04 51.68,397.87 0,162.53 -16.9,293.21 -50.71,392.02 -33.8,98.82 -89.71,172.28 -167.73,220.38 -78.01,48.11 -184.63,72.17 -319.86,72.17zm0 -165.77c91.02,0 161.23,-17.23 210.64,-51.69 49.41,-34.45 84.19,-88.73 104.34,-162.85 20.16,-74.11 30.23,-175.53 30.23,-304.26 0,-128.72 -10.4,-231.77 -31.2,-309.14 -20.81,-77.36 -56.24,-134.58 -106.3,-171.63 -50.06,-37.05 -119.29,-55.59 -207.71,-55.59 -88.41,0 -157.65,18.54 -207.71,55.59 -50.06,37.05 -85.5,93.94 -106.29,170.66 -20.81,76.71 -31.21,179.43 -31.21,308.15 0,126.13 10.08,226.25 30.23,300.36 20.15,74.11 54.93,129.37 104.34,165.79 49.41,36.41 119.62,54.61 210.64,54.61zm-1538.94 163.83c-89.71,0 -210.64,-12.35 -362.77,-37.06l-70.21 -11.69 19.5 -150.19c175.53,23.41 309.45,35.12 401.77,35.12 175.53,0 263.3,-79.97 263.3,-239.9 0,-44.21 -9.1,-79.64 -27.3,-106.29 -18.2,-26.66 -47.13,-48.11 -86.79,-64.37 -39.66,-16.25 -95.24,-32.18 -166.75,-47.78 -105.32,-24.71 -187.24,-52.34 -245.75,-82.89 -58.51,-30.55 -101.42,-69.89 -128.72,-118 -27.3,-48.11 -40.96,-111.18 -40.96,-189.18 0,-123.53 37.05,-216.49 111.17,-278.9 74.11,-62.42 183.34,-93.62 327.67,-93.62 53.31,0 110.84,3.25 172.61,9.75 61.76,6.5 143.35,18.2 244.77,35.1l-15.6 152.13c-178.14,-20.81 -306.86,-31.21 -386.18,-31.21 -178.13,0 -267.19,65.01 -267.19,195.04 0,48.11 10.07,85.82 30.23,113.12 20.15,27.3 52.33,49.74 96.55,67.28 44.21,17.56 111.17,36.74 200.88,57.54 93.62,23.41 166.43,49.41 218.45,78.02 52.01,28.61 90.04,65.66 114.09,111.17 24.06,45.52 36.08,105.32 36.08,179.44 0,137.82 -37.39,241.85 -112.14,312.06 -74.77,70.22 -183.67,105.32 -326.69,105.32zm-1429.74 0c-89.71,0 -210.64,-12.35 -362.77,-37.06l-70.21 -11.69 19.5 -150.19c175.53,23.41 309.45,35.12 401.77,35.12 175.53,0 263.3,-79.97 263.3,-239.9 0,-44.21 -9.1,-79.64 -27.3,-106.29 -18.2,-26.66 -47.13,-48.11 -86.79,-64.37 -39.66,-16.25 -95.24,-32.18 -166.75,-47.78 -105.32,-24.71 -187.24,-52.34 -245.75,-82.89 -58.51,-30.55 -101.42,-69.89 -128.72,-118 -27.3,-48.11 -40.96,-111.18 -40.96,-189.18 0,-123.53 37.05,-216.49 111.17,-278.9 74.11,-62.42 183.34,-93.62 327.67,-93.62 53.31,0 110.84,3.25 172.61,9.75 61.76,6.5 143.37,18.2 244.78,35.1l-15.6 152.13c-178.15,-20.81 -306.87,-31.21 -386.19,-31.21 -178.13,0 -267.19,65.01 -267.19,195.04 0,48.11 10.07,85.82 30.23,113.12 20.15,27.3 52.33,49.74 96.55,67.28 44.21,17.56 111.17,36.74 200.88,57.54 93.62,23.41 166.43,49.41 218.46,78.02 52.01,28.61 90.04,65.66 114.09,111.17 24.06,45.52 36.08,105.32 36.08,179.44 0,137.82 -37.39,241.85 -112.14,312.06 -74.78,70.22 -183.68,105.32 -326.7,105.32zm-1201.53 -333.52l-542.21 0 -83.86 314.01 -185.29 0 347.17 -1341.85 386.17 0 347.16 1341.85 -185.28 0 -83.86 -314.01zm-503.2 -165.77l464.19 0 -181.39 -704.08 -101.42 0 -181.39 704.08z"/>
+                  <path fill="#FEFEFE" d="M24352.76 3071.25c-100.4,0 -180.17,-18.89 -239.31,-56.66 -59.15,-37.77 -101.39,-95.18 -126.73,-172.22 -25.36,-77.03 -38.03,-177.67 -38.03,-301.93 0,-124.25 12.93,-224.64 38.77,-301.18 25.84,-76.55 67.84,-133.45 125.99,-170.72 58.15,-37.28 136.43,-55.92 234.83,-55.92 89.47,0 186.88,9.94 292.25,29.82l52.18 10.45 -5.96 114.8c-122.27,-17.89 -226.14,-26.84 -311.63,-26.84 -77.54,0 -136.18,14.17 -175.94,42.5 -39.76,28.34 -66.59,71.08 -80.52,128.23 -13.92,57.16 -20.87,136.93 -20.87,239.32 0,98.41 7.7,175.68 23.11,231.85 15.41,56.16 42.5,97.16 81.26,123.01 38.77,25.84 93.44,38.76 164.01,38.76 67.59,0 129.23,-4.97 184.89,-14.91l0 -280.31 -147.61 0 0 -126.74 289.26 0 0 512.91c-131.21,23.86 -244.53,35.79 -339.95,35.79zm3420.41 -1042.23l375.73 0c114.32,0 199.3,27.83 254.96,83.5 55.67,55.66 83.51,140.65 83.51,254.97 0,117.29 -28.58,206.01 -85.73,266.14 -57.16,60.14 -141.41,90.21 -252.73,90.21l-232.59 0 0 331.01 -143.14 0 0 -1025.83zm374.24 569.58c129.23,0 193.84,-77.04 193.84,-231.11 0,-74.56 -15.42,-128.98 -46.23,-163.27 -30.81,-34.3 -80.02,-51.45 -147.61,-51.45l-231.1 0 0 445.82 231.1 0zm-979.6 472.66c-124.26,0 -216.7,-27.09 -277.34,-81.27 -60.63,-54.17 -90.95,-139.9 -90.95,-257.2l0 -703.77 143.14 0 0 706.75c0,139.16 74.05,208.74 222.16,208.74 77.54,0 135.44,-16.9 173.7,-50.69 38.28,-33.79 57.41,-86.48 57.41,-158.05l0 -706.75 141.65 0 0 703.77c0,117.3 -30.58,203.03 -91.7,257.2 -61.13,54.18 -153.82,81.27 -278.07,81.27zm-972.14 0c-102.39,0 -183.4,-18.4 -243.04,-55.17 -59.63,-36.78 -102.62,-93.19 -128.97,-169.24 -26.34,-76.04 -39.52,-176.19 -39.52,-300.44 0,-123.26 13.18,-223.9 39.52,-301.93 26.35,-78.03 69.58,-136.18 129.72,-174.46 60.14,-38.27 140.9,-57.41 242.29,-57.41 101.39,0 182.16,19.14 242.29,57.41 60.13,38.28 103.38,96.18 129.71,173.7 26.35,77.54 39.52,178.93 39.52,304.17 0,124.26 -12.92,224.16 -38.77,299.7 -25.84,75.54 -68.58,131.7 -128.22,168.49 -59.63,36.77 -141.15,55.17 -244.53,55.17zm0 -126.74c69.58,0 123.26,-13.17 161.03,-39.52 37.77,-26.34 64.37,-67.84 79.77,-124.5 15.41,-56.66 23.11,-134.19 23.11,-232.61 0,-98.41 -7.95,-177.18 -23.85,-236.33 -15.91,-59.14 -43,-102.88 -81.27,-131.21 -38.27,-28.33 -91.2,-42.5 -158.79,-42.5 -67.59,0 -120.53,14.17 -158.79,42.5 -38.27,28.33 -65.36,71.82 -81.26,130.47 -15.91,58.64 -23.86,137.18 -23.86,235.59 0,96.42 7.7,172.96 23.11,229.61 15.41,56.66 42,98.9 79.77,126.74 37.77,27.83 91.45,41.74 161.03,41.74zm-1288.24 -915.49l384.68 0c113.32,0 198.05,26.34 254.22,79.02 56.16,52.68 84.24,132.7 84.24,240.06 0,151.09 -59.14,250.5 -177.43,298.21l181.9 408.54 -156.55 0 -165.51 -378.72 -262.42 0 0 378.72 -143.14 0 0 -1025.83zm386.17 523.35c62.62,0 110.09,-17.15 142.4,-51.44 32.31,-34.3 48.46,-84.25 48.46,-149.85 0,-64.61 -16.15,-113.81 -48.46,-147.61 -32.31,-33.79 -80.27,-50.69 -143.88,-50.69l-241.55 0 0 399.6 243.03 0z"/>
+                </g>
+              </g>
+            </svg>
+        <h1 class="stage-big">Leading Pharmaceutical Excellence</h1>
+        <p class="stage-small">Massoud Pharma Group delivers comprehensive pharmaceutical solutions through three specialized companies, from manufacturing to distribution, regulatory affairs to medical promotion.</p>
+      </div>
+    </section>
+
+    <!-- 3. Group introduction -->
+    <section id="group-intro" class="block paper" data-theme="light">
+      <p class="intro-text">Massoud Pharma Group brings together three specialized companies: import and distribution, sterile solutions, and pharmaceutical manufacturing. A scientific office supports them by presenting their work to the medical community.</p>
+    </section>
+
+    <!-- 4. Chapters -->
+
+    <!-- Chapter 1: Import & Distribution -->
+    <section id="chapter-import" class="chapter">
+      <div id="chapter-import-title" class="stage chapter-title wash" data-stage="import" data-tint="import" data-theme="light">
+        <div class="stage-inner scene">
+          <img class="stage-logo scene-logo" src="../Pics/Massoud%20Pharma%20LLC.svg" alt="Massoud Pharma Import &amp; Distribution">
+          <div class="scene-text">
+            <p class="stage-small chapter-label scene-since">Since 2005</p>
+            <h2 class="stage-big scene-title">Import &amp; Distribution</h2>
+            <p class="scene-blurb">Based in Damascus, Massoud Pharma Import &amp; Distribution brings pharmaceutical products to Syria through importation, marketing and distribution, serving the OTC market and hospitals.</p>
+            <ul class="scene-tags" aria-label="Range of activities">
+              <li class="scene-tag">OTC market</li>
+              <li class="scene-tag">Hospital products</li>
+            </ul>
+            <!-- Placeholder link: the Import &amp; Distribution sub-page does not exist yet -->
+            <a class="btn scene-cta" href="#">View products <span class="scene-cta-arrow" aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 2: MIS -->
+    <section id="chapter-mis" class="chapter">
+      <div id="chapter-mis-content" class="block chapter-content scene-panel lacquer cut-top cut-bottom" data-theme="dark">
+        <div class="scene-stage">
+        <div class="stage-inner scene">
+          <img class="stage-logo scene-logo" src="../Pics/MIS%20Logo.svg" alt="MIS">
+          <div class="scene-text">
+            <p class="stage-small chapter-label scene-since">Since 2009</p>
+            <h2 class="stage-big scene-title">MIS</h2>
+            <p class="scene-blurb">Manufactures sterile solutions in polypropylene bags, polyethylene containers and polyethylene ampoules.</p>
+            <!-- Placeholder link: the MIS sub-page does not exist yet -->
+            <a class="btn scene-cta" href="#">View products <span class="scene-cta-arrow" aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div id="chapter-mis-quiet" class="quiet paper" data-theme="light" aria-hidden="true"></div>
+    </section>
+
+    <!-- Chapter 3: Manufacturing -->
+    <section id="chapter-manufacturing" class="chapter">
+      <div id="chapter-manufacturing-title" class="stage chapter-title wash" data-stage="manufacturing" data-tint="manufacturing" data-theme="light">
+        <div class="scene-stage">
+        <div class="stage-inner scene">
+          <img class="stage-logo scene-logo" src="../Pics/Massoud%20Pharma%20Manufacturing.svg" alt="Massoud Pharma Manufacturing">
+          <div class="scene-text">
+            <p class="stage-small chapter-label scene-since">Since 2017</p>
+            <h2 class="stage-big scene-title">Manufacturing</h2>
+            <p class="scene-blurb">Produces tablets, capsules, syrups, sachets, and cephalosporin and beta-lactam products.</p>
+            <!-- Placeholder link: the Manufacturing sub-page does not exist yet -->
+            <a class="btn scene-cta" href="#">View products <span class="scene-cta-arrow" aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div id="chapter-manufacturing-quiet" class="quiet paper" data-theme="light" aria-hidden="true"></div>
+    </section>
+
+    <!-- Chapter 4: MSO -->
+    <section id="chapter-mso" class="chapter">
+      <div id="chapter-mso-content" class="block chapter-content lacquer cut-top cut-bottom" data-theme="dark">
+        <h2 class="sr-only">MSO</h2>
+        <div class="scene-stage">
+        <div class="stage-inner scene">
+          <!-- Inline copy of Pics/MSO-Logo-w.svg: the M (st0) and the SO (st1) move separately -->
+          <svg id="mso-logo" class="stage-logo scene-logo" viewBox="0 0 475 216.2" role="img" aria-label="Massoud Scientific Office" focusable="false">
+            <style>
+              #mso-logo .st0{fill:#63C7C4;}
+              #mso-logo .st1{fill:#FFFDFD;}
+            </style>
+            <g>
+              <g class="mso-m">
+                <path class="st0" d="M162.8,177.9c0-31.1,0-62,0-92.8c-0.2-0.1-0.4-0.1-0.6-0.2c-2,3-4,6-6,9.1c-11.4,17.6-22.7,35.3-34,52.9
+		c-0.8,1.3-1.8,1.8-3.3,1.7c-2.6-0.1-5.1-0.1-7.7,0c-1.4,0.1-2.2-0.4-2.9-1.6C96.2,128.2,84,109.4,71.8,90.5c-1.3-2-2.6-3.9-3.9-6
+		c-0.6,0.8-0.4,1.7-0.4,2.4c0,31.8,0,63.5,0,95.3c0,2.2-0.5,2.8-2.7,2.7c-9.3-0.1-18.7-0.1-28,0c-1.8,0-2.6-0.3-2.6-2.4
+		c0.1-49.7,0.1-99.5,0-149.2c0-1.8,0.5-2.3,2.3-2.2c6.4,0.1,12.8,0,19.2,0c9.2,0,16.3,4,21.2,11.6c9.5,14.9,18.8,29.9,28.2,44.9
+		c3.3,5.2,6.5,10.4,10,15.9c3.5-5.6,6.9-11,10.2-16.4c9.2-14.6,18.4-29.3,27.6-43.9c4.7-7.5,11.6-11.7,20.3-12
+		c12.2-0.4,24.3-0.1,37.1-0.1c-4.1,2-7.3,4.2-10.3,6.7c-11.3,9.7-16.7,22.2-17,36.9c-0.3,12.6,3.2,24.1,11.9,33.6
+		c0.7,0.8,0.9,1.6,0.9,2.6c0,10.8,0,21.7,0,32.5c0,1.1-0.1,2-1,2.9c-10.5,10.3-20.9,20.6-31.3,30.9
+		C163.5,177.5,163.3,177.6,162.8,177.9z"/>
+              </g>
+              <g class="mso-so">
+                <path class="st1" d="M168.2,185.3c8.4-8.8,16.9-17.6,25.3-26.4c1.2-1.2,2.4-1.7,4.1-1.7c15.8,0.1,31.6,0.1,47.4,0
+		c4.8,0,9.4-0.7,13.9-2.6c5.4-2.2,8.7-6.1,9.1-12c0.4-5.8-1.7-10.3-6.6-13.4c-3.5-2.3-7.4-3.6-11.3-4.9c-8.8-2.8-17.9-4.6-26.6-7.7
+		c-7.9-2.8-15.4-6.4-21.4-12.5c-7.8-7.8-10.8-17.5-10.8-28.3c0.1-20.6,12.3-35.8,33.3-41.8c6.9-2,14-2.9,21.2-2.9
+		c25.4,0,50.9,0,76.3,0c0.6,0,1.1,0.1,2.1,0.1c-3.4,2.2-6.6,4-9.6,6c-8.1,5.4-15,12.1-20.5,20.1c-0.8,1.2-1.7,1.6-3.1,1.6
+		c-14.7,0-29.4,0-44,0c-4.9,0-9.8,0.6-14.3,2.6c-7.5,3.4-10.6,10.2-8.2,17.8c1.1,3.4,3.5,5.7,6.5,7.5c4.1,2.5,8.7,3.7,13.2,5.1
+		c10.1,3,20.5,5.2,30.3,9.4c8.1,3.5,15.2,8.4,20,15.9c10,15.6,10.2,44.5-13.7,59.2c-10,6.2-21.2,8.5-32.7,8.6
+		c-26.5,0.1-53,0.1-79.5,0.1c-0.3,0-0.5-0.1-0.8-0.1C167.8,185.1,168,185.2,168.2,185.3z"/>
+                <path class="st1" d="M427,63.5c-7.2-6.7-15.2-11.6-24.3-14.8c-29.7-10.2-63.3,3.5-76.2,31.5c-7.8,17-9,34.4-0.7,51.7
+		c13.3,27.6,46.5,29.6,63.6,14.4c0.3-0.2,0.5-0.6,1-0.5c0.3,0.8-0.3,1.2-0.7,1.7c-10.2,14.6-23.9,23.9-41.6,26.3
+		c-15.5,2.1-29.5-1.8-41.4-12.4c-1.2-1-1.4-1.9-0.9-3.5c4.9-14.8,4.1-29.2-3.3-43c-3.3-6.2-8-11.3-13.9-15.1
+		c-1.3-0.8-1.6-1.6-1.4-3.1c4.8-34.9,29.6-60.1,64.9-65.4c20.9-3.1,40.4,0.9,57.8,13.4c6.5,4.7,12,10.3,16.5,16.8
+		C426.6,62,427.1,62.4,427,63.5z"/>
+                <path class="st1" d="M344.7,64.4c22.9-19.5,58.3-18.7,80.5,4.7c11.2,11.9,15.9,26.4,15.3,42.6c-0.7,19.3-7,36.5-20.5,50.7
+		c-12.7,13.3-28.3,20.8-46.5,23c-13.5,1.7-26.5-0.5-39.2-5c-0.5-0.2-0.9-0.2-1-0.9c2.2-0.1,4.4,0,6.6,0.2c3,0.2,6.1-0.3,9.1-0.9
+		c26-4.6,43.3-19.8,52.7-44.1c5.4-14.1,6.7-28.8,2.2-43.4c-4.8-15.7-14.9-26.5-31.4-30c-8.4-1.8-16.8-1-24.8,2.3
+		c-0.6,0.2-1.1,0.5-1.7,0.6C345.8,64.4,345.4,64.4,344.7,64.4z"/>
+              </g>
+            </g>
+          </svg>
+          <div class="scene-text">
+            <p class="stage-small chapter-label scene-label">MSO</p>
+            <p class="scene-blurb">Massoud Scientific Office (MSO) supports the group's three companies by providing the medical community with scientific information about their products, promoting them scientifically, and organizing seminars and conferences.</p>
+            <!-- Placeholder link: the MSO sub-page does not exist yet -->
+            <a class="btn scene-cta" href="#">Learn more <span class="scene-cta-arrow" aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div id="chapter-mso-quiet" class="quiet paper" data-theme="light" aria-hidden="true"></div>
+    </section>
+
+    <!-- 5. Contact -->
+    <section id="contact" class="block contact paper" data-theme="light">
+      <div class="contact-stage">
+      <h2>Contact Us</h2>
+      <address class="contact-row">
+        <!-- The connection: one hairline behind the ring centres -->
+        <span class="contact-line" aria-hidden="true"></span>
+        <div class="contact-item">
+          <span class="contact-ring">
+            <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/>
+              <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+            <span class="sr-only">Address</span>
+          </span>
+          <p class="contact-detail contact-address">Baghdad Street, Kirsheh Building, 1st Floor, Damascus, Syria</p>
+        </div>
+        <div class="contact-item">
+          <span class="contact-ring">
+            <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a11 11 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>
+            </svg>
+            <span class="sr-only">Phone</span>
+          </span>
+          <p class="contact-detail">
+            <a href="tel:+963114451345">+963 11 4451345</a><br>
+            <a href="tel:+963114430022">+963 11 4430022</a>
+          </p>
+        </div>
+        <div class="contact-item">
+          <span class="contact-ring">
+            <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="3" y="5.5" width="18" height="13" rx="2"/>
+              <path d="M3.5 7l8.5 6 8.5-6"/>
+            </svg>
+            <span class="sr-only">Email</span>
+          </span>
+          <p class="contact-detail">
+            <a href="mailto:Massoud.pharma@gmail.com">Massoud.pharma@gmail.com</a>
+          </p>
+        </div>
+      </address>
+      <p class="placeholder placeholder-line" data-placeholder="contact-form">Contact form: decided in Tools selection</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 6. Footer -->
+  <footer id="footer" class="site-footer" data-theme="dark">
+    <div class="footer-row">
+      <p class="footer-legal">
+        <span class="footer-year">© <span id="year"></span></span>
+        <span class="footer-group">Massoud Pharma Group.</span>
+        <span class="footer-rights">All rights reserved.</span>
+      </p>
+      <div class="footer-links">
+        <a class="btn footer-btn placeholder-link" aria-disabled="true" data-placeholder="privacy-policy">Privacy Policy</a>
+        <a class="btn footer-btn placeholder-link" aria-disabled="true" data-placeholder="cookie-policy">Cookie Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
+  <script src="js/hero-lockup.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/chrome-idle.js"></script>
+</body>
+</html>
