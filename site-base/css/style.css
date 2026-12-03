@@ -17,11 +17,11 @@
   --tint-mis: #D4EEF1;
   --tint-manufacturing: #F7ECCB;
 
-  /* Light sheet edge (Import scene), trial values tuned by eye: a deeper tint band under the slanted top edge, and a
-     soft shadow strip above it (a gradient, no filter), shallower than the group introduction's 3rem bottom padding */
-  --sheet-edge: #CCDCF0;
-  --sheet-edge-depth: 90px;
-  --sheet-shadow: rgba(15, 34, 64, 0.10);
+  /* Light sheet edge (Import scene), trial values tuned by eye: no visible line. The sheet starts in paper under the slanted
+     top edge and blends into the tint; the shadow strip above the edge is transparent */
+  --sheet-edge: var(--paper);
+  --sheet-edge-depth: 260px;
+  --sheet-shadow: rgba(15, 34, 64, 0);
   --sheet-shadow-depth: 24px;
 
   /* ===== Lacquer light ===== */
@@ -636,7 +636,7 @@ html.intro-pending #hero .stage-small { visibility: hidden; }
 .sheet.cut-top {
   --sheet-top-cut: var(--cut);
   --sheet-edge-top: linear-gradient(calc(180deg - var(--cut-angle)),
-    transparent var(--cut-d),
+    var(--sheet-edge) 0,
     var(--sheet-edge) var(--cut-d),
     var(--tint-import) calc(var(--cut-d) + var(--sheet-edge-depth)));
 }
